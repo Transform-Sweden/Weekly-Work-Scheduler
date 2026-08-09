@@ -4,6 +4,16 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>Weekly Work Scheduler</title>
+  <!-- Add-to-Home-Screen support. Icon is a small inline SVG (no separate image file needed):
+       a simple calendar glyph on the app's accent blue. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23007BFF'/%3E%3Crect x='36' y='50' width='120' height='106' rx='10' fill='white'/%3E%3Crect x='36' y='50' width='120' height='28' rx='10' fill='%230056b3'/%3E%3Crect x='56' y='30' width='10' height='30' rx='5' fill='white'/%3E%3Crect x='126' y='30' width='10' height='30' rx='5' fill='white'/%3E%3Ccircle cx='62' cy='100' r='7' fill='%23007BFF'/%3E%3Ccircle cx='96' cy='100' r='7' fill='%23007BFF'/%3E%3Ccircle cx='130' cy='100' r='7' fill='%23007BFF'/%3E%3Ccircle cx='62' cy='130' r='7' fill='%23007BFF'/%3E%3Ccircle cx='96' cy='130' r='7' fill='%23007BFF'/%3E%3C/svg%3E"/>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23007BFF'/%3E%3Crect x='36' y='50' width='120' height='106' rx='10' fill='white'/%3E%3Crect x='36' y='50' width='120' height='28' rx='10' fill='%230056b3'/%3E%3Crect x='56' y='30' width='10' height='30' rx='5' fill='white'/%3E%3Crect x='126' y='30' width='10' height='30' rx='5' fill='white'/%3E%3Ccircle cx='62' cy='100' r='7' fill='%23007BFF'/%3E%3Ccircle cx='96' cy='100' r='7' fill='%23007BFF'/%3E%3Ccircle cx='130' cy='100' r='7' fill='%23007BFF'/%3E%3Ccircle cx='62' cy='130' r='7' fill='%23007BFF'/%3E%3Ccircle cx='96' cy='130' r='7' fill='%23007BFF'/%3E%3C/svg%3E"/>
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Weekly%20Work%20Scheduler%22%2C%22short_name%22%3A%22Scheduler%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f4f4%22%2C%22theme_color%22%3A%22%23007BFF%22%7D"/>
+  <meta name="theme-color" content="#007BFF"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-title" content="Scheduler"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
   <script>
     // Diagnostic: catches any JS error the instant it happens and shows it directly on the
     // page (no dev tools needed) — placed first, before anything else, so it can catch even
@@ -83,6 +93,33 @@
     textarea{ padding:8px; border-radius:6px; border:1px solid #ccc; background:var(--card); color:var(--text); font-family:inherit; font-size:16px; width:100%; min-height:70px; touch-action:manipulation; }
     body.dark textarea{ border-color:#444; }
     .person-header-cell{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; text-decoration:underline dotted; text-decoration-color:var(--muted); text-underline-offset:3px; }
+    section > details > summary{ cursor:pointer; list-style:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent; margin-bottom:8px; }
+    section > details > summary::-webkit-details-marker{ display:none; }
+    section > details > summary::before{ content:'▸ '; color:var(--muted); font-size:0.8em; }
+    section > details[open] > summary::before{ content:'▾ '; }
+    #fab-generate-btn{ display:none; }
+    @media (max-width:640px){
+      #fab-generate-btn{
+        display:block; position:fixed; left:12px; right:12px; bottom:14px; z-index:9990;
+        padding:14px; font-size:16px; font-weight:600; border-radius:999px;
+        box-shadow:0 4px 16px rgba(0,0,0,0.3);
+      }
+      body{ padding-bottom:70px; } /* keep content from hiding behind the floating button */
+    }
+    .day-tabs-row{ display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 10px 0; padding-bottom:4px; }
+    .day-tabs-row button{ flex:0 0 auto; padding:8px 14px; white-space:nowrap; }
+    /* Sticky Day/Slot/Person columns: these stay pinned to the left edge while you scroll the
+       schedule sideways, so you never lose track of which day/task/person a row belongs to. */
+    .sticky-col-1, .sticky-col-2{ position:sticky; z-index:3; background:var(--card); }
+    th.sticky-col-1, th.sticky-col-2{ background:var(--th-bg); z-index:4; }
+    .sticky-col-1{ left:0; }
+    .sticky-col-2{ left:52px; }
+    body.dark .sticky-col-1, body.dark .sticky-col-2{ box-shadow: 1px 0 0 0 #333; }
+    .sticky-col-1:not(body.dark *), .sticky-col-2:not(body.dark *){ box-shadow: 1px 0 0 0 #e6e6e6; }
+    /* modal */
+    .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.32); display:flex; align-items:flex-start; justify-content:center; z-index:9998; padding:20px; }
+    .modal{ background:var(--card); color:var(--text); border-radius:8px; padding:12px; max-width:420px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.25); }
+    .sr-only{ position:absolute !important; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
     @media print{
       body{ background:#fff !important; color:#000 !important; max-width:none; }
       section, .fairness-box, .warning-box{ box-shadow:none !important; }
@@ -114,8 +151,10 @@
       table.schedule-table th, table.schedule-table td{ padding:6px 5px; font-size:13px; min-width:52px; }
       #availability-table th, #availability-table td{ padding:6px; }
       .avail-cell{ min-width:56px; }
-      .modal-backdrop{ padding:10px; align-items:center; }
-      .modal{ padding:14px; max-height:85vh; overflow-y:auto; }
+      .sticky-col-2{ left:44px; }
+      .modal-backdrop{ padding:0; align-items:flex-end; }
+      .modal{ width:100%; max-width:none; border-radius:16px 16px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height:80vh; overflow-y:auto; animation:slideUpModal .18s ease-out; }
+      @keyframes slideUpModal{ from{ transform:translateY(24px); opacity:.4; } to{ transform:translateY(0); opacity:1; } }
       .modal > div[style*="grid-template-columns"]{ grid-template-columns:1fr !important; }
       /* Bigger, easier-to-hit checkboxes for the per-day toggles in the task tables and the
          availability-editor modal. */
@@ -124,10 +163,6 @@
       .modal label{ padding:4px 0; }
       .modal button, .modal-backdrop button{ min-width:44%; }
     }
-    /* modal */
-    .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.32); display:flex; align-items:flex-start; justify-content:center; z-index:9998; padding:20px; }
-    .modal{ background:var(--card); color:var(--text); border-radius:8px; padding:12px; max-width:420px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.25); }
-    .sr-only{ position:absolute !important; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
@@ -135,8 +170,11 @@
 <body>
   <h1>Weekly Work Scheduler</h1>
 
+  <button id="fab-generate-btn" type="button" aria-label="Generate Schedule">Generate Schedule</button>
+
   <section id="people-section" aria-labelledby="people-h">
-    <h2 id="people-h">People</h2>
+    <details open>
+    <summary><h2 id="people-h" style="display:inline;">People</h2></summary>
     <div class="input-group" role="group" aria-label="Add person">
       <label for="person-name" class="sr-only">Person name</label>
       <input id="person-name" type="text" placeholder="Enter name" autocomplete="off" />
@@ -167,10 +205,12 @@
         <button id="bulk-add-btn" type="button" class="secondary">Add All</button>
       </div>
     </div>
+    </details>
   </section>
 
   <section id="kitchen-section">
-    <h2>Kitchen Tasks</h2>
+    <details open>
+    <summary><h2 style="display:inline;">Kitchen Tasks</h2></summary>
     <p style="font-size:13px;color:var(--muted); margin:0 0 6px 0;">Kitchen tasks are fixed (Breakfast, Lunch, Lunch Dishes, Dinner, Dinner Dishes) — only counts and days can be changed. Students are not scheduled for Lunch or Dinner cooking.</p>
     <div class="table-scroll">
       <table id="kitchen-task-table" aria-label="Kitchen tasks table">
@@ -181,10 +221,12 @@
         <tbody></tbody>
       </table>
     </div>
+    </details>
   </section>
 
   <section id="work-section">
-    <h2>Work Duties</h2>
+    <details open>
+    <summary><h2 style="display:inline;">Work Duties</h2></summary>
     <div class="input-group">
       <input id="work-task-name" type="text" placeholder="Enter task (e.g. Guard)"/>
       <input id="work-task-count" type="number" placeholder="People needed" min="1" value="1"/>
@@ -200,15 +242,17 @@
         <tbody></tbody>
       </table>
     </div>
+    </details>
   </section>
 
   <section id="availability-section">
-    <h2>Availability</h2>
+    <details open>
+    <summary><h2 style="display:inline;">Availability</h2></summary>
     <div class="table-scroll">
       <table id="availability-table" aria-label="Availability grid">
         <caption>Availability per person and day — click a cell to edit (emoji = slot enabled)</caption>
         <thead>
-          <tr><th>Person</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+          <tr><th class="sticky-col-1">Person</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -224,6 +268,7 @@
       <button id="copy-avail-btn" type="button" class="secondary">Copy Availability</button>
       <span style="color:var(--muted);font-size:13px;">Overwrites the "to" person's whole week</span>
     </div>
+    </details>
   </section>
 
   <div class="input-group" style="margin-bottom:12px;">
@@ -240,34 +285,50 @@
     <h2 id="kitchen-schedule-h">Generated Kitchen Schedule</h2>
     <p style="font-size:13px;color:var(--muted);margin:0 0 6px 0;">Tip: click or tap a cell, then click another cell in the same row to swap them — or drag one onto the other with a mouse. Double-click an assigned cell in the grid to lock it (🔒) so it survives the next Generate. On a person's <strong>name</strong> in the header row: click to see all of their tasks for the week, double-click to lock or unlock all of them at once.</p>
     <div class="input-group" style="margin:0 0 8px 0;">
-      <label for="regen-day-select" class="sr-only">Day to regenerate</label>
-      <select id="regen-day-select" aria-label="Day to regenerate">
-        <option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
-      </select>
-      <button id="regen-day-btn" type="button" class="secondary">Regenerate Just This Day</button>
-      <button id="regen-kitchen-only-btn" type="button" class="secondary">Regenerate Only Kitchen (Whole Week)</button>
-      <button id="regen-work-only-btn" type="button" class="secondary">Regenerate Only Work Duty (Whole Week)</button>
-      <button id="undo-swap-btn" type="button" class="secondary">Undo Last Swap</button>
+      <button id="view-toggle-btn" type="button" class="secondary">Switch to List View</button>
     </div>
-    <div id="schedule-week-label" style="font-weight:600;color:var(--muted);margin:-4px 0 8px 0;"></div>
-    <div style="overflow:auto;"><table id="kitchen-schedule-table" class="schedule-table" aria-labelledby="kitchen-schedule-h"></table></div>
 
-    <h2 id="work-schedule-h">Generated Work Duties Schedule</h2>
-    <div style="overflow:auto;"><table id="work-schedule-table" class="schedule-table" aria-labelledby="work-schedule-h"></table></div>
+    <details id="more-schedule-options" style="margin-bottom:12px;">
+      <summary>More schedule options (regenerate, undo, saved weeks)</summary>
+      <div class="input-group" style="margin:10px 0 8px 0;">
+        <label for="regen-day-select" class="sr-only">Day to regenerate</label>
+        <select id="regen-day-select" aria-label="Day to regenerate">
+          <option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
+        </select>
+        <button id="regen-day-btn" type="button" class="secondary">Regenerate Just This Day</button>
+        <button id="regen-kitchen-only-btn" type="button" class="secondary">Regenerate Only Kitchen (Whole Week)</button>
+        <button id="regen-work-only-btn" type="button" class="secondary">Regenerate Only Work Duty (Whole Week)</button>
+        <button id="undo-swap-btn" type="button" class="secondary">Undo Last Swap</button>
+      </div>
+      <div class="input-group" style="margin:0 0 4px 0;">
+        <label for="saved-weeks-select" class="sr-only">Saved weeks</label>
+        <select id="saved-weeks-select"><option value="">— Saved weeks —</option></select>
+        <button id="save-week-btn" type="button" class="secondary">Save Current As New</button>
+        <button id="load-week-btn" type="button" class="secondary">Load Selected</button>
+        <button id="delete-week-btn" type="button" class="secondary">Delete Selected</button>
+      </div>
+    </details>
+
+    <div id="schedule-week-label" style="font-weight:600;color:var(--muted);margin:-4px 0 8px 0;"></div>
+
+    <div id="schedule-table-view">
+      <div style="overflow:auto;"><table id="kitchen-schedule-table" class="schedule-table" aria-labelledby="kitchen-schedule-h"></table></div>
+
+      <h2 id="work-schedule-h">Generated Work Duties Schedule</h2>
+      <div style="overflow:auto;"><table id="work-schedule-table" class="schedule-table" aria-labelledby="work-schedule-h"></table></div>
+    </div>
+
+    <div id="schedule-list-view" style="display:none;">
+      <p class="small-note">Tap a day to see that day's kitchen and work assignments. This view is read-only — switch to Table View to swap or lock assignments.</p>
+      <div id="list-view-day-tabs" class="day-tabs-row"></div>
+      <div id="list-view-content"></div>
+    </div>
 
     <div id="schedule-warnings" class="warning-box" style="display:none;"></div>
 
     <div id="fairness-summary" class="fairness-box" style="display:none;">
       <h3 style="margin:4px 0;">Fairness summary (assignments per person)</h3>
       <div id="fairness-content" aria-live="polite" role="status"></div>
-    </div>
-
-    <div class="input-group" style="margin-top:12px;">
-      <label for="saved-weeks-select" class="sr-only">Saved weeks</label>
-      <select id="saved-weeks-select"><option value="">— Saved weeks —</option></select>
-      <button id="save-week-btn" type="button" class="secondary">Save Current As New</button>
-      <button id="load-week-btn" type="button" class="secondary">Load Selected</button>
-      <button id="delete-week-btn" type="button" class="secondary">Delete Selected</button>
     </div>
   </section>
 
@@ -353,6 +414,7 @@
 
     const kitchenScheduleTable = document.getElementById('kitchen-schedule-table');
     const workScheduleTable = document.getElementById('work-schedule-table');
+    const viewToggleBtn = document.getElementById('view-toggle-btn');
     const regenDaySelect = document.getElementById('regen-day-select');
     const regenDayBtn = document.getElementById('regen-day-btn');
     const regenKitchenOnlyBtn = document.getElementById('regen-kitchen-only-btn');
@@ -457,6 +519,92 @@
 
       renderFairnessTable(fairnessRows);
       if(lastScheduleMeta) lastScheduleMeta.fairnessRows = fairnessRows;
+      renderScheduleListView();
+    }
+
+    /* ===== Table View / List View toggle =====
+       The list view is a read-only, day-at-a-time alternative to the wide table — much easier
+       to read on a phone without side-scrolling. It's rebuilt from the same table data (via the
+       data-day/data-sub/data-person-name attributes) every time the schedule changes. */
+    const VIEW_MODE_KEY = 'ws_view_mode';
+    function getInitialViewMode(){
+      const saved = safeStorage.getItem(VIEW_MODE_KEY);
+      if(saved === 'table' || saved === 'list') return saved;
+      return (window.matchMedia && window.matchMedia('(max-width:640px)').matches) ? 'list' : 'table';
+    }
+    let scheduleViewMode = getInitialViewMode();
+    let listViewSelectedDay = days[0];
+
+    function applyViewMode(){
+      const tableView = document.getElementById('schedule-table-view');
+      const listView = document.getElementById('schedule-list-view');
+      if(scheduleViewMode === 'list'){
+        tableView.style.display = 'none';
+        listView.style.display = 'block';
+        viewToggleBtn.textContent = 'Switch to Table View';
+        renderScheduleListView();
+      } else {
+        tableView.style.display = '';
+        listView.style.display = 'none';
+        viewToggleBtn.textContent = 'Switch to List View';
+      }
+    }
+
+    function renderScheduleListView(){
+      const tabsEl = document.getElementById('list-view-day-tabs');
+      const contentEl = document.getElementById('list-view-content');
+      if(!tabsEl || !contentEl) return;
+
+      if(!kitchenScheduleTable.rows.length){
+        tabsEl.innerHTML = '';
+        contentEl.innerHTML = '<p class="small-note">Generate a schedule first.</p>';
+        return;
+      }
+
+      tabsEl.innerHTML = '';
+      days.forEach(day=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        btn.className = day === listViewSelectedDay ? '' : 'secondary';
+        btn.addEventListener('click', ()=>{ listViewSelectedDay = day; renderScheduleListView(); });
+        tabsEl.appendChild(btn);
+      });
+
+      const kitchenItems = kitchenSubTasks.map(sub=>{
+        const cells = Array.from(kitchenScheduleTable.querySelectorAll(`td[data-day="${listViewSelectedDay}"][data-sub="${sub}"]`));
+        const assigned = cells.filter(c => c.textContent && c.textContent.includes('✓')).map(c => c.dataset.personName);
+        return { sub, assigned };
+      });
+
+      const workItems = [];
+      Array.from(workScheduleTable.querySelectorAll(`td[data-day="${listViewSelectedDay}"]`)).forEach(c=>{
+        if(c.textContent && c.textContent.trim() !== ''){
+          c.textContent.split(',').map(s=>s.trim()).filter(Boolean).forEach(taskName=>{
+            workItems.push({ task: taskName, person: c.dataset.personName });
+          });
+        }
+      });
+
+      let html = `<h3 style="margin:6px 0;">${escapeHtml(listViewSelectedDay)} — Kitchen</h3>`;
+      html += '<ul style="margin:0 0 14px 18px;padding:0;">';
+      kitchenItems.forEach(item=>{
+        html += `<li><strong>${escapeHtml(item.sub)}:</strong> ${item.assigned.length ? item.assigned.map(escapeHtml).join(', ') : '<span style="color:var(--muted)">— unassigned —</span>'}</li>`;
+      });
+      html += '</ul>';
+
+      html += `<h3 style="margin:6px 0;">${escapeHtml(listViewSelectedDay)} — Work Duty</h3>`;
+      if(workItems.length){
+        html += '<ul style="margin:0 0 6px 18px;padding:0;">';
+        workItems.forEach(item=>{
+          html += `<li><strong>${escapeHtml(item.task)}:</strong> ${escapeHtml(item.person)}</li>`;
+        });
+        html += '</ul>';
+      } else {
+        html += '<p class="small-note">No work duties scheduled this day.</p>';
+      }
+
+      contentEl.innerHTML = html;
     }
 
     /* ===== Lock/unlock a single schedule cell so it survives the next Generate/Regenerate ===== */
@@ -634,6 +782,7 @@
         renderFairnessTable(snap.fairnessRows || []);
         enableScheduleEditing();
         attachHeaderNameHandlers();
+        renderScheduleListView();
       } catch(e){ /* ignore a corrupted snapshot rather than breaking page load */ }
     }
 
@@ -739,14 +888,37 @@
         workloadSlider.style.minWidth = '80px';
         workloadSlider.setAttribute('aria-label', `${p.name}'s workload percentage`);
         workloadSlider.title = "How much of a full workload to schedule this person for. Lower it if they have more going on than everyone else — the scheduler will assign them proportionally less.";
+
+        function commitWorkload(value){
+          const clamped = Math.max(0, Math.min(100, value));
+          workloadSlider.value = String(clamped);
+          workloadLabel.textContent = `Workload: ${clamped}%`;
+          p.workloadPercent = clamped;
+          saveData();
+        }
+
         workloadSlider.addEventListener('input', ()=>{ workloadLabel.textContent = `Workload: ${workloadSlider.value}%`; });
         workloadSlider.addEventListener('change', ()=>{
           p.workloadPercent = parseInt(workloadSlider.value, 10);
           saveData();
         });
 
+        const minusBtn = document.createElement('button');
+        minusBtn.type = 'button'; minusBtn.className = 'secondary'; minusBtn.textContent = '−';
+        minusBtn.setAttribute('aria-label', `Decrease ${p.name}'s workload by 5%`);
+        minusBtn.style.cssText = 'flex:0 0 auto;padding:4px 12px;min-height:auto;';
+        minusBtn.addEventListener('click', ()=> commitWorkload(parseInt(workloadSlider.value,10) - 5));
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button'; plusBtn.className = 'secondary'; plusBtn.textContent = '+';
+        plusBtn.setAttribute('aria-label', `Increase ${p.name}'s workload by 5%`);
+        plusBtn.style.cssText = 'flex:0 0 auto;padding:4px 12px;min-height:auto;';
+        plusBtn.addEventListener('click', ()=> commitWorkload(parseInt(workloadSlider.value,10) + 5));
+
         workloadRow.appendChild(workloadLabel);
+        workloadRow.appendChild(minusBtn);
         workloadRow.appendChild(workloadSlider);
+        workloadRow.appendChild(plusBtn);
         div.appendChild(workloadRow);
         peopleContainer.appendChild(div);
       });
@@ -870,7 +1042,7 @@
       availabilityTbody.innerHTML = '';
       peopleList.forEach(person=>{
         const tr = document.createElement('tr');
-        const nameCell = document.createElement('td'); nameCell.textContent = person.name; tr.appendChild(nameCell);
+        const nameCell = document.createElement('td'); nameCell.textContent = person.name; nameCell.classList.add('sticky-col-1'); tr.appendChild(nameCell);
         days.forEach(day=>{
           const td = document.createElement('td');
           td.className = 'avail-cell';
@@ -1380,16 +1552,16 @@
       // build kitchen schedule table
       const kHead = kitchenScheduleTable.createTHead();
       const kHeadRow = kHead.insertRow();
-      kHeadRow.insertCell().textContent = 'Day';
-      kHeadRow.insertCell().textContent = 'Slot';
+      kHeadRow.insertCell().textContent = 'Day'; kHeadRow.cells[0].classList.add('sticky-col-1');
+      kHeadRow.insertCell().textContent = 'Slot'; kHeadRow.cells[1].classList.add('sticky-col-2');
       peopleList.forEach(p => kHeadRow.insertCell().textContent = p.name);
       const kBody = kitchenScheduleTable.createTBody();
       const kRows = {};
       days.forEach(day=>{
         kitchenSubTasks.forEach((sub, idx)=>{
           const row = kBody.insertRow();
-          if(idx === 0){ const cell = row.insertCell(); cell.textContent = day; cell.rowSpan = kitchenSubTasks.length; }
-          row.insertCell().textContent = sub;
+          if(idx === 0){ const cell = row.insertCell(); cell.textContent = day; cell.rowSpan = kitchenSubTasks.length; cell.classList.add('sticky-col-1'); }
+          const slotCell = row.insertCell(); slotCell.textContent = sub; slotCell.classList.add('sticky-col-2');
           peopleList.forEach((p, pIdx)=>{
             const cell = row.insertCell();
             cell.dataset.day = day;
@@ -1404,13 +1576,13 @@
       // build work table
       const wHead = workScheduleTable.createTHead();
       const wHeadRow = wHead.insertRow();
-      wHeadRow.insertCell().textContent = 'Day';
+      wHeadRow.insertCell().textContent = 'Day'; wHeadRow.cells[0].classList.add('sticky-col-1');
       peopleList.forEach(p => wHeadRow.insertCell().textContent = p.name);
       const wBody = workScheduleTable.createTBody();
       const wRows = {};
       days.forEach(day=>{
         const row = wBody.insertRow();
-        row.insertCell().textContent = day;
+        const dayCell = row.insertCell(); dayCell.textContent = day; dayCell.classList.add('sticky-col-1');
         peopleList.forEach((p, pIdx)=>{
           const cell = row.insertCell();
           cell.dataset.day = day;
@@ -1660,6 +1832,7 @@
 
       enableScheduleEditing();
       attachHeaderNameHandlers();
+      renderScheduleListView();
       saveScheduleSnapshot();
     }
 
@@ -2119,6 +2292,7 @@
       swapHistory = [];
       enableScheduleEditing();
       attachHeaderNameHandlers();
+      renderScheduleListView();
       saveScheduleSnapshot();
     });
 
@@ -2165,6 +2339,15 @@
       setDarkMode(next);
     });
 
+    /* ===== Table View / List View toggle ===== */
+    viewToggleBtn.addEventListener('click', ()=>{
+      scheduleViewMode = scheduleViewMode === 'list' ? 'table' : 'list';
+      safeStorage.setItem(VIEW_MODE_KEY, scheduleViewMode);
+      applyViewMode();
+    });
+
+    document.getElementById('fab-generate-btn').addEventListener('click', ()=> generateBtn.click());
+
     /* ===== Reset ===== */
     resetAllBtn.addEventListener('click', async ()=>{
       if(peopleList.length === 0 && kitchenTasks.length === 0 && workTasks.length === 0){
@@ -2198,6 +2381,7 @@
     renderTasks(workTasks, workTaskTable, true);
     renderAvailability();
     restoreScheduleSnapshot();
+    applyViewMode();
 
     if(!storageAvailable){
       const notice = document.createElement('div');
