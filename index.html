@@ -897,8 +897,12 @@
           saveData();
         }
 
-        workloadSlider.addEventListener('input', ()=>{ workloadLabel.textContent = `Workload: ${workloadSlider.value}%`; });
-        workloadSlider.addEventListener('change', ()=>{
+        // Commit on every drag movement, not just on release — on some touch interactions
+        // (especially mobile), a slider's 'change' event can fail to fire if the drag doesn't
+        // end cleanly, which previously left the on-screen label showing a new value while the
+        // real, saved data (and the scheduler) silently kept the old one.
+        workloadSlider.addEventListener('input', ()=>{
+          workloadLabel.textContent = `Workload: ${workloadSlider.value}%`;
           p.workloadPercent = parseInt(workloadSlider.value, 10);
           saveData();
         });
