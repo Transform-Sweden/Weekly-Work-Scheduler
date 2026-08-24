@@ -468,6 +468,60 @@
       scheduleWarningsBox.style.display = 'block';
     }
 
+    // "Structural" warnings (understaffed slots) come from the generator itself and get
+    // replaced each time it runs. Conflict warnings (someone double-booked) are re-detected
+    // fresh from the live table every time — including after a manual swap — so they always
+    // reflect the schedule as it currently stands, not just how it looked right after Generate.
+    let structuralWarnings = [];
+
+    function scanScheduleForConflicts(){
+      if(!kitchenScheduleTable.rows.length) return [];
+      const perPersonDay = {};
+      peopleList.forEach(p=>{
+        perPersonDay[p.name] = {};
+        days.forEach(d=> perPersonDay[p.name][d] = { kitchen: [], work: [] });
+      });
+
+      Array.from(kitchenScheduleTable.querySelectorAll('td[data-day]')).forEach(cell=>{
+        if(cell.textContent && cell.textContent.includes('✓')){
+          const bucket = perPersonDay[cell.dataset.personName];
+          if(bucket) bucket[cell.dataset.day].kitchen.push(cell.dataset.sub);
+        }
+      });
+      Array.from(workScheduleTable.querySelectorAll('td[data-day]')).forEach(cell=>{
+        if(cell.textContent && cell.textContent.trim() !== ''){
+          const bucket = perPersonDay[cell.dataset.personName];
+          if(bucket){
+            cell.textContent.split(',').map(s=>s.trim()).filter(Boolean).forEach(t=> bucket[cell.dataset.day].work.push(t));
+          }
+        }
+      });
+
+      const warnings = [];
+      peopleList.forEach(p=>{
+        days.forEach(day=>{
+          const info = perPersonDay[p.name][day];
+          if(!info) return;
+
+          // Hard conflict: Lunch Dishes and Work Duty happen at the same time.
+          if(info.kitchen.includes('Lunch Dishes') && info.work.length){
+            warnings.push(`⚠️ ${p.name} is on both Lunch Dishes and Work Duty (${info.work.join(', ')}) on ${day} — these happen at the same time.`);
+          }
+          if(info.kitchen.length > 1){
+            warnings.push(`${p.name} has ${info.kitchen.length} kitchen tasks on ${day}: ${info.kitchen.join(', ')}.`);
+          }
+          if(info.work.length > 1){
+            warnings.push(`${p.name} has ${info.work.length} work duties on ${day}: ${info.work.join(', ')}.`);
+          }
+        });
+      });
+      return warnings;
+    }
+
+    function refreshScheduleWarnings(){
+      showScheduleWarnings([...structuralWarnings, ...scanScheduleForConflicts()]);
+    }
+
     /* ===== Fairness table rendering (shared by initial generation and post-edit recompute) ===== */
     function renderFairnessTable(fairnessRows){
       fairnessContent.innerHTML =
@@ -702,6 +756,7 @@
         applyCellStyle(b);
 
         recomputeFairnessAfterEdit();
+        refreshScheduleWarnings();
         saveScheduleSnapshot();
       }
 
@@ -783,6 +838,8 @@
         enableScheduleEditing();
         attachHeaderNameHandlers();
         renderScheduleListView();
+        structuralWarnings = [];
+        refreshScheduleWarnings();
       } catch(e){ /* ignore a corrupted snapshot rather than breaking page load */ }
     }
 
@@ -982,7 +1039,7 @@
           delete availability[p.name];
           kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessSummaryBox.style.display='none';
           scheduleWeekLabelEl.textContent=''; lastScheduleMeta = null; safeStorage.removeItem(STORAGE_KEYS.schedule);
-          showScheduleWarnings([]); swapHistory = [];
+          structuralWarnings = []; showScheduleWarnings([]); swapHistory = [];
         }
 
         p.name = newName; p.gender = genderSelect.value; p.role = roleSelect.value;
@@ -1541,7 +1598,7 @@
 
     /* ===== Generator ===== */
     generateBtn.addEventListener('click', generateSchedule);
-    clearBtn.addEventListener('click', ()=>{ kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent=''; lastScheduleMeta = null; safeStorage.removeItem(STORAGE_KEYS.schedule); showScheduleWarnings([]); swapHistory = []; });
+    clearBtn.addEventListener('click', ()=>{ kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent=''; lastScheduleMeta = null; safeStorage.removeItem(STORAGE_KEYS.schedule); structuralWarnings = []; showScheduleWarnings([]); swapHistory = []; });
 
     function generateSchedule(){
       kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessContent.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent='';
@@ -1733,10 +1790,6 @@
               }
               if(!chosen) continue;
 
-              if(dailyAssignedKitchen[day].has(chosen.name)){
-                scheduleWarnings.push(`${day}: ${chosen.name} had to be double-booked for ${sub} — not enough other people were available.`);
-              }
-
               totalAssignments[chosen.name] += 1;
               kitchenCountByPerson[chosen.name] += 1;
               dailyAssignedKitchen[day].add(chosen.name);
@@ -1828,7 +1881,8 @@
         .sort((a,b)=> b.total - a.total);
 
       renderFairnessTable(fairnessRows);
-      showScheduleWarnings(scheduleWarnings);
+      structuralWarnings = scheduleWarnings;
+      refreshScheduleWarnings();
 
       const weekLabel = weekLabelInput.value.trim();
       scheduleWeekLabelEl.textContent = weekLabel;
@@ -1968,9 +2022,6 @@
                 }
                 if(!chosen) continue;
 
-                if(dailyAssignedKitchen.has(chosen.name)){
-                  scopeWarnings.push(`${day}: ${chosen.name} had to be double-booked for ${sub} — not enough other people were available.`);
-                }
                 totalAssignments[chosen.name]+=1; kitchenCountByPerson[chosen.name]+=1;
                 dailyAssignedKitchen.add(chosen.name); kitchenTaskCounts[chosen.name][sub]+=1;
 
@@ -2032,7 +2083,8 @@
 
       swapHistory = []; // undo history for the regenerated portion no longer applies
       recomputeFairnessAfterEdit();
-      showScheduleWarnings(scopeWarnings);
+      structuralWarnings = scopeWarnings;
+      refreshScheduleWarnings();
       saveScheduleSnapshot();
     }
 
@@ -2057,6 +2109,7 @@
       last.cellA.textContent = last.aOldText; last.cellA.className = last.aOldClass;
       last.cellB.textContent = last.bOldText; last.cellB.className = last.bOldClass;
       recomputeFairnessAfterEdit();
+      refreshScheduleWarnings();
       saveScheduleSnapshot();
     });
 
@@ -2292,7 +2345,8 @@
       scheduleWeekLabelEl.textContent = entry.weekLabel || '';
       lastScheduleMeta = { weekLabel: entry.weekLabel || '', fairnessRows: entry.fairnessRows || [] };
       renderFairnessTable(entry.fairnessRows || []);
-      showScheduleWarnings([]);
+      structuralWarnings = [];
+      refreshScheduleWarnings();
       swapHistory = [];
       enableScheduleEditing();
       attachHeaderNameHandlers();
@@ -2373,7 +2427,7 @@
       renderPeople(); renderTasks(kitchenTasks,kitchenTaskTable,false); renderTasks(workTasks,workTaskTable,true); renderAvailability();
       populateSavedWeeksSelect();
       kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent=''; lastScheduleMeta = null;
-      showScheduleWarnings([]);
+      structuralWarnings = []; showScheduleWarnings([]);
       customAlert('All data cleared. A backup of your previous data was downloaded before clearing.');
     });
 
