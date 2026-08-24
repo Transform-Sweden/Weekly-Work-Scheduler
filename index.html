@@ -1726,7 +1726,17 @@
           if(task.genderRequired && task.genderRequired !== 'Any' && p.gender !== task.genderRequired) return false;
           return true;
         });
-        const sorted = shuffle(eligible.slice()).sort((a,b)=> (projectedLoad[a.name]/capacityFactorByName(a.name)) - (projectedLoad[b.name]/capacityFactorByName(b.name)));
+        const sorted = shuffle(eligible.slice()).sort((a,b)=>{
+          const na = projectedLoad[a.name] / capacityFactorByName(a.name);
+          const nb = projectedLoad[b.name] / capacityFactorByName(b.name);
+          if(na !== nb) return na - nb;
+          // Ties are the normal case here (everyone starts at 0 projected load before any work
+          // task has been assigned yet), so without this, a low-workload person had exactly the
+          // same random chance as anyone else of becoming the "same person every day" primary —
+          // and once locked in, they'd do that duty all week regardless of their percentage.
+          // Prefer higher-capacity people for that recurring role instead.
+          return capacityFactorByName(b.name) - capacityFactorByName(a.name);
+        });
         const chosen = sorted.slice(0, task.count);
         workPrimaryAssignees[tIdx] = chosen.map(p=>p.name);
         chosen.forEach(p=>{
@@ -1958,7 +1968,12 @@
       workTasks.forEach((task, tIdx)=>{
         const activeDayCount = days.filter(d => task.days && task.days[d]).length;
         const eligible = peopleList.filter(p => !task.genderRequired || task.genderRequired==='Any' || p.gender===task.genderRequired);
-        const sorted = shuffle(eligible.slice()).sort((a,b)=> (projectedLoad[a.name]/capacityFactorByName(a.name)) - (projectedLoad[b.name]/capacityFactorByName(b.name)));
+        const sorted = shuffle(eligible.slice()).sort((a,b)=>{
+          const na = projectedLoad[a.name] / capacityFactorByName(a.name);
+          const nb = projectedLoad[b.name] / capacityFactorByName(b.name);
+          if(na !== nb) return na - nb;
+          return capacityFactorByName(b.name) - capacityFactorByName(a.name);
+        });
         const chosen = sorted.slice(0, task.count);
         workPrimaryAssignees[tIdx] = chosen.map(p=>p.name);
         chosen.forEach(p=> projectedLoad[p.name]+=activeDayCount);
