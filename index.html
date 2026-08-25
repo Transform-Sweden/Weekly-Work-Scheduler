@@ -454,6 +454,23 @@
       return Math.max(0.05, workloadPercentOf(p) / 100);
     }
 
+    // Works out, for the whole week, how many total slots need filling (kitchen + work duty
+    // combined) and splits that total across everyone in proportion to their workload %. A
+    // person at 50% gets a target of half what a 100% person gets — a real number the scheduler
+    // then treats as a ceiling, not just a mild scoring preference.
+    function computeWeeklyTargets(){
+      let totalSlots = 0;
+      kitchenTasks.forEach(task=>{ days.forEach(d=>{ if(task.days && task.days[d]) totalSlots += (task.count || 1); }); });
+      workTasks.forEach(task=>{ days.forEach(d=>{ if(task.days && task.days[d]) totalSlots += (task.count || 1); }); });
+
+      const totalCapacityUnits = peopleList.reduce((sum,p)=> sum + capacityFactorByName(p.name), 0) || 1;
+      const targets = {};
+      peopleList.forEach(p=>{
+        targets[p.name] = totalSlots * (capacityFactorByName(p.name) / totalCapacityUnits);
+      });
+      return targets;
+    }
+
     // Shows a list of scheduling gaps (e.g. an understaffed Work Duty, or someone double-booked
     // in the kitchen because nobody else was available). Empty list hides the banner.
     function showScheduleWarnings(list){
@@ -1677,6 +1694,8 @@
         return !!(cell && cell.textContent && cell.textContent.includes('✓'));
       }
 
+      const personTargets = computeWeeklyTargets();
+
       function sortCandidatesByFairness(candidates, kitchenSub){
         if(!candidates || candidates.length===0) return [];
         const shuffled = shuffle(candidates.slice());
@@ -1692,6 +1711,12 @@
         shuffled.sort((a,b)=>{
           let aScore = normalized[a.name];
           let bScore = normalized[b.name];
+
+          // Hard-ish ceiling: once someone has reached their computed weekly quota (based on
+          // their workload %), avoid giving them anything more — only override this if nobody
+          // else is eligible at all (the existing last-resort fallback tiers still apply).
+          if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
+          if(totalAssignments[b.name] >= (personTargets[b.name] || 0)) bScore += 50;
 
           if(kitchenSub){
             // rotate: the more times someone already did THIS specific task, the less likely they get it again
@@ -1734,7 +1759,10 @@
           // task has been assigned yet), so without this, a low-workload person had exactly the
           // same random chance as anyone else of becoming the "same person every day" primary —
           // and once locked in, they'd do that duty all week regardless of their percentage.
-          // Prefer higher-capacity people for that recurring role instead.
+          // Prefer whoever has the most room left before their own weekly quota.
+          const roomA = (personTargets[a.name] || 0) - projectedLoad[a.name];
+          const roomB = (personTargets[b.name] || 0) - projectedLoad[b.name];
+          if(roomA !== roomB) return roomB - roomA;
           return capacityFactorByName(b.name) - capacityFactorByName(a.name);
         });
         const chosen = sorted.slice(0, task.count);
@@ -1933,6 +1961,8 @@
         }
       });
 
+      const personTargets = computeWeeklyTargets();
+
       function sortCandidatesByFairness(candidates, kitchenSub){
         if(!candidates || candidates.length===0) return [];
         const shuffled = shuffle(candidates.slice());
@@ -1945,6 +1975,8 @@
         shuffled.sort((a,b)=>{
           let aScore = normalized[a.name];
           let bScore = normalized[b.name];
+          if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
+          if(totalAssignments[b.name] >= (personTargets[b.name] || 0)) bScore += 50;
           if(kitchenSub){
             aScore += (kitchenTaskCounts[a.name][kitchenSub] || 0) * 1.5;
             bScore += (kitchenTaskCounts[b.name][kitchenSub] || 0) * 1.5;
@@ -1972,6 +2004,9 @@
           const na = projectedLoad[a.name] / capacityFactorByName(a.name);
           const nb = projectedLoad[b.name] / capacityFactorByName(b.name);
           if(na !== nb) return na - nb;
+          const roomA = (personTargets[a.name] || 0) - projectedLoad[a.name];
+          const roomB = (personTargets[b.name] || 0) - projectedLoad[b.name];
+          if(roomA !== roomB) return roomB - roomA;
           return capacityFactorByName(b.name) - capacityFactorByName(a.name);
         });
         const chosen = sorted.slice(0, task.count);
