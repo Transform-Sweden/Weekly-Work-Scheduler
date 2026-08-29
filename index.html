@@ -1696,7 +1696,7 @@
 
       const personTargets = computeWeeklyTargets();
 
-      function sortCandidatesByFairness(candidates, kitchenSub){
+      function sortCandidatesByFairness(candidates, kitchenSub, dailyUsedSet){
         if(!candidates || candidates.length===0) return [];
         const shuffled = shuffle(candidates.slice());
         // Normalize each person's load by their workload %, so someone set to 60% is judged
@@ -1717,6 +1717,15 @@
           // else is eligible at all (the existing last-resort fallback tiers still apply).
           if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
           if(totalAssignments[b.name] >= (personTargets[b.name] || 0)) bScore += 50;
+
+          // Prefer someone who hasn't already got a kitchen task today — but only as a soft
+          // preference, not an absolute rule. Without this being soft, a severely over-target
+          // person could get forced into a "fresh" slot just to avoid double-booking someone
+          // who's still well under their own target, defeating the whole point of the workload %.
+          if(dailyUsedSet){
+            if(dailyUsedSet.has(a.name)) aScore += 8;
+            if(dailyUsedSet.has(b.name)) bScore += 8;
+          }
 
           if(kitchenSub){
             // rotate: the more times someone already did THIS specific task, the less likely they get it again
@@ -1811,19 +1820,14 @@
                   const personAvail = availability[p.name] && availability[p.name][day];
                   if(!personAvail) return false;
                   if(!personAvail[sub]) return false;
-                  if(dailyAssignedKitchen[day].has(p.name)) return false;
                   return true;
                 });
 
-                if(eligible.length === 0){
-                  eligible = peopleList.filter(p => (studentsAllowed || !isStudent(p)) && !reservedForWork(p) && availability[p.name] && availability[p.name][day] && availability[p.name][day][sub] && !dailyAssignedKitchen[day].has(p.name));
-                }
-                if(eligible.length === 0) eligible = peopleList.filter(p => (studentsAllowed || !isStudent(p)) && !reservedForWork(p) && !dailyAssignedKitchen[day].has(p.name));
-                // absolute last resort: ignore the work-reservation and student restrictions rather than leave the slot empty
+                // last resort: ignore the work-reservation and student restrictions rather than leave the slot empty
                 if(eligible.length === 0) eligible = peopleList.filter(p => studentsAllowed || !isStudent(p));
                 if(eligible.length === 0) eligible = peopleList.slice();
 
-                const sorted = sortCandidatesByFairness(eligible, sub);
+                const sorted = sortCandidatesByFairness(eligible, sub, dailyAssignedKitchen[day]);
                 chosen = sorted.length ? sorted[0] : null;
               }
               if(!chosen) continue;
@@ -1963,7 +1967,7 @@
 
       const personTargets = computeWeeklyTargets();
 
-      function sortCandidatesByFairness(candidates, kitchenSub){
+      function sortCandidatesByFairness(candidates, kitchenSub, dailyUsedSet){
         if(!candidates || candidates.length===0) return [];
         const shuffled = shuffle(candidates.slice());
         const normalized = {};
@@ -1977,6 +1981,10 @@
           let bScore = normalized[b.name];
           if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
           if(totalAssignments[b.name] >= (personTargets[b.name] || 0)) bScore += 50;
+          if(dailyUsedSet){
+            if(dailyUsedSet.has(a.name)) aScore += 8;
+            if(dailyUsedSet.has(b.name)) bScore += 8;
+          }
           if(kitchenSub){
             aScore += (kitchenTaskCounts[a.name][kitchenSub] || 0) * 1.5;
             bScore += (kitchenTaskCounts[b.name][kitchenSub] || 0) * 1.5;
@@ -2060,14 +2068,11 @@
                     if(reservedForWork(p)) return false;
                     const personAvail = availability[p.name] && availability[p.name][day];
                     if(!personAvail || !personAvail[sub]) return false;
-                    if(dailyAssignedKitchen.has(p.name)) return false;
                     return true;
                   });
-                  if(eligible.length===0) eligible = peopleList.filter(p=>(studentsAllowed||!isStudent(p)) && !reservedForWork(p) && availability[p.name] && availability[p.name][day] && availability[p.name][day][sub] && !dailyAssignedKitchen.has(p.name));
-                  if(eligible.length===0) eligible = peopleList.filter(p=>(studentsAllowed||!isStudent(p)) && !reservedForWork(p) && !dailyAssignedKitchen.has(p.name));
                   if(eligible.length===0) eligible = peopleList.filter(p=> studentsAllowed || !isStudent(p));
                   if(eligible.length===0) eligible = peopleList.slice();
-                  const sorted = sortCandidatesByFairness(eligible, sub);
+                  const sorted = sortCandidatesByFairness(eligible, sub, dailyAssignedKitchen);
                   chosen = sorted.length ? sorted[0] : null;
                 }
                 if(!chosen) continue;
