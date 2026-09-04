@@ -1712,6 +1712,13 @@
           let aScore = normalized[a.name];
           let bScore = normalized[b.name];
 
+          // Students get priority over staff for both kitchen tasks and Work Duty — staff only
+          // get pulled in once a student's own weekly target (below) is reached. This is a
+          // strong preference, but the target ceiling can still override it, so a student who's
+          // already full doesn't keep getting picked just for being a student.
+          if(!isStudent(a)) aScore += 6;
+          if(!isStudent(b)) bScore += 6;
+
           // Hard-ish ceiling: once someone has reached their computed weekly quota (based on
           // their workload %), avoid giving them anything more — only override this if nobody
           // else is eligible at all (the existing last-resort fallback tiers still apply).
@@ -1761,8 +1768,11 @@
           return true;
         });
         const sorted = shuffle(eligible.slice()).sort((a,b)=>{
-          const na = projectedLoad[a.name] / capacityFactorByName(a.name);
-          const nb = projectedLoad[b.name] / capacityFactorByName(b.name);
+          let na = projectedLoad[a.name] / capacityFactorByName(a.name);
+          let nb = projectedLoad[b.name] / capacityFactorByName(b.name);
+          // Students get priority for becoming the recurring weekly primary too.
+          if(!isStudent(a)) na += 6;
+          if(!isStudent(b)) nb += 6;
           if(na !== nb) return na - nb;
           // Ties are the normal case here (everyone starts at 0 projected load before any work
           // task has been assigned yet), so without this, a low-workload person had exactly the
@@ -1979,6 +1989,8 @@
         shuffled.sort((a,b)=>{
           let aScore = normalized[a.name];
           let bScore = normalized[b.name];
+          if(!isStudent(a)) aScore += 6;
+          if(!isStudent(b)) bScore += 6;
           if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
           if(totalAssignments[b.name] >= (personTargets[b.name] || 0)) bScore += 50;
           if(dailyUsedSet){
@@ -2009,8 +2021,10 @@
         const activeDayCount = days.filter(d => task.days && task.days[d]).length;
         const eligible = peopleList.filter(p => !task.genderRequired || task.genderRequired==='Any' || p.gender===task.genderRequired);
         const sorted = shuffle(eligible.slice()).sort((a,b)=>{
-          const na = projectedLoad[a.name] / capacityFactorByName(a.name);
-          const nb = projectedLoad[b.name] / capacityFactorByName(b.name);
+          let na = projectedLoad[a.name] / capacityFactorByName(a.name);
+          let nb = projectedLoad[b.name] / capacityFactorByName(b.name);
+          if(!isStudent(a)) na += 6;
+          if(!isStudent(b)) nb += 6;
           if(na !== nb) return na - nb;
           const roomA = (personTargets[a.name] || 0) - projectedLoad[a.name];
           const roomB = (personTargets[b.name] || 0) - projectedLoad[b.name];
