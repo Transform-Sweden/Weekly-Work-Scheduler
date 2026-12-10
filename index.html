@@ -416,7 +416,7 @@
       <span><span class="sw lvl-full"></span>Available for all slots</span>
       <span><span class="sw lvl-part"></span>Some slots</span>
       <span><span class="sw lvl-none"></span>Unavailable</span>
-      <span><span class="sw soft-sw"></span>Orange outline / ⚠ = has "prefer not" slots (the slot itself has an orange background)</span>
+      <span><span class="sw soft-sw"></span>Orange outline = has "prefer not" slots (the slot itself has an orange background)</span>
     </div>
     <div class="table-scroll">
       <table id="availability-table" aria-label="Availability grid">
@@ -756,7 +756,7 @@
   P(/^Others available then \(points this week\): (.+)\.$/,function(m,T){ return 'Andra tillgängliga då (poäng denna vecka): '+m[1].replace(/ \(student\)/g,' (student)')+'.'; },function(m){ return 'Andere dann verfügbar (Punkte diese Woche): '+m[1].replace(/ \(student\)/g,' (Student)')+'.'; });
   P(/^(.+) \((Male|Female), (Student|Staff)\)$/,'{1} ({t2}, {t3})','{1} ({t2}, {t3})');
   X('Available for all slots','Tillgänglig för alla pass','Für alle Slots verfügbar'); X('Some slots','Vissa pass','Einige Slots');
-  X('Orange outline / ⚠ = has "prefer not" slots (the slot itself has an orange background)','Orange kant / ⚠ = har "helst inte"-pass (själva passet har orange bakgrund)','Orange Rand / ⚠ = enthält "lieber nicht"-Slots (der Slot selbst hat orangen Hintergrund)');
+  X('Orange outline = has "prefer not" slots (the slot itself has an orange background)','Orange kant = har "helst inte"-pass (själva passet har orange bakgrund)','Orange Rand = enthält "lieber nicht"-Slots (der Slot selbst hat orangen Hintergrund)');
   P(/^More actions for (.+)$/,'Fler åtgärder för {1}','Weitere Aktionen für {1}');
   P(/^Workload: (\d+)%$/,'Arbetsbelastning: {1} %','Auslastung: {1} %');
   P(/^(.+)'s workload percentage$/,'{1}s arbetsbelastning i procent','Auslastung von {1} in Prozent');
@@ -1981,12 +1981,7 @@
             span.textContent = slotEmoji[s] || s[0];
             td.appendChild(span);
           });
-          if(softCount){
-            td.classList.add('has-soft');
-            const w = document.createElement('span'); w.className = 'avail-soft-count'; w.textContent = `⚠ ${softCount}`;
-            w.title = 'Prefer not';
-            td.appendChild(w);
-          }
+          if(softCount){ td.classList.add('has-soft'); td.title = 'Prefer not'; }
           if(lvl === 'part'){
             const cnt = document.createElement('span'); cnt.className = 'avail-count'; cnt.textContent = `${slots.length}/${allSlots.length}`;
             td.appendChild(cnt);
