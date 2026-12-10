@@ -75,10 +75,42 @@
     th{ background:var(--th-bg); color:var(--th-text); }
     .remove-btn{ background:transparent; border:1px solid transparent; color:var(--danger); padding:4px 8px; border-radius:6px; touch-action:manipulation; }
     .remove-btn:hover{ background:var(--danger); color:#fff; }
-    .person-list-item{ display:flex; align-items:center; gap:8px; padding:8px; border-radius:6px; border:1px solid #eee; margin-bottom:6px; justify-content:space-between; flex-wrap:wrap; }
+    #people-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; margin-top:8px; }
+    .person-list-item{ display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:12px; border:1px solid #e6e6e6; background:var(--card); }
     body.dark .person-list-item{ border-color:#333; }
+    .person-head{ display:flex; align-items:center; gap:10px; }
+    .avatar{ flex:0 0 auto; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; background:#e3f0ff; color:#0b4a8f; }
+    .avatar.student{ background:#fff0d6; color:#8a5200; }
+    body.dark .avatar{ background:#1f3550; color:#bcd9ff; }
+    body.dark .avatar.student{ background:#4a3516; color:#ffd9a0; }
+    .person-info{ flex:1 1 auto; min-width:0; }
+    .person-name{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .person-sub{ font-size:12px; color:var(--muted); }
+    .person-menu-wrap{ position:relative; flex:0 0 auto; }
+    .kebab-btn{ width:40px; height:40px; padding:0; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; }
+    .person-menu-wrap .menu{ min-width:170px; }
+    .person-menu-wrap .menu .danger{ color:var(--danger); }
+    .workload-row{ display:flex; align-items:center; gap:8px; }
+    .workload-badge{ flex:0 0 auto; min-width:56px; text-align:center; font-size:12px; font-weight:600; padding:3px 8px; border-radius:999px; background:var(--th-bg); color:var(--th-text); }
+    .workload-row .step-btn{ flex:0 0 auto; padding:4px 11px; min-height:34px; }
+    .workload-row input[type=range]{ flex:1; min-width:60px; }
     .kitchen-task{ background:var(--kitchen-bg); color:var(--kitchen-text); }
     .work-task{ background:var(--work-bg); color:var(--work-text); }
+    .avail-cell.lvl-full{ background:#e3f6e8; }
+    .avail-cell.lvl-part{ background:#fff4d6; }
+    .avail-cell.lvl-none{ background:#fde4e4; color:#a33; }
+    body.dark .avail-cell.lvl-full{ background:#163524; }
+    body.dark .avail-cell.lvl-part{ background:#3d3213; }
+    body.dark .avail-cell.lvl-none{ background:#3d1c1c; color:#f0a0a0; }
+    .avail-cell:hover, .avail-cell:focus-visible{ outline:2px solid var(--primary, #0b6cff); outline-offset:-2px; }
+    .avail-count{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+    .avail-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--muted); margin:8px 0 2px; align-items:center; }
+    .avail-legend .sw{ display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:5px; border:1px solid rgba(0,0,0,.15); }
+    .sw.lvl-full{ background:#e3f6e8; } .sw.lvl-part{ background:#fff4d6; } .sw.lvl-none{ background:#fde4e4; }
+    body.dark .sw.lvl-full{ background:#163524; } body.dark .sw.lvl-part{ background:#3d3213; } body.dark .sw.lvl-none{ background:#3d1c1c; }
+    .day-chip{ display:inline-flex; align-items:center; gap:3px; padding:3px 7px; margin:0 4px 4px 0; border:1px solid #ddd; border-radius:999px; font-size:12px; white-space:nowrap; cursor:pointer; }
+    body.dark .day-chip{ border-color:#444; }
+    .day-chip:has(input:checked){ background:var(--th-bg); font-weight:600; }
     .avail-cell{ min-width:80px; padding:8px; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
     .fairness-box{ margin-top:12px; padding:8px; border-radius:8px; background:var(--fairness-bg); color:var(--fairness-text); }
     .editable-cell{ cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
@@ -100,8 +132,8 @@
     #fab-generate-btn{ display:none; }
     @media (max-width:640px){
       #fab-generate-btn{
-        display:block; position:fixed; left:12px; right:12px; bottom:14px; z-index:9990;
-        padding:14px; font-size:16px; font-weight:600; border-radius:999px;
+        display:block; position:fixed; left:auto; right:12px; bottom:calc(68px + env(safe-area-inset-bottom)); z-index:99;
+        padding:13px 24px; font-size:16px; font-weight:600; border-radius:999px;
         box-shadow:0 4px 16px rgba(0,0,0,0.3);
       }
       body{ padding-bottom:70px; } /* keep content from hiding behind the floating button */
@@ -113,6 +145,7 @@
     .sticky-col-1, .sticky-col-2{ position:sticky; z-index:3; background:var(--card); }
     th.sticky-col-1, th.sticky-col-2{ background:var(--th-bg); z-index:4; }
     .sticky-col-1{ left:0; }
+    .day-cell::after{ content:attr(data-daydate); display:block; font-size:0.78em; font-weight:400; color:var(--muted); }
     .sticky-col-2{ left:52px; }
     body.dark .sticky-col-1, body.dark .sticky-col-2{ box-shadow: 1px 0 0 0 #333; }
     .sticky-col-1:not(body.dark *), .sticky-col-2:not(body.dark *){ box-shadow: 1px 0 0 0 #e6e6e6; }
@@ -120,6 +153,53 @@
     .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.32); display:flex; align-items:flex-start; justify-content:center; z-index:9998; padding:20px; }
     .modal{ background:var(--card); color:var(--text); border-radius:8px; padding:12px; max-width:420px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.25); }
     .sr-only{ position:absolute !important; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
+    /* ===== App bar + toolbar ===== */
+    h1{ font-size:1.35em; margin:0; line-height:1.2; }
+    #app-bar{ position:sticky; top:0; z-index:100; display:block;
+      margin:0 -12px 16px; padding:10px 12px 0; background:var(--card); border-bottom:1px solid #e6e6e6; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+    body.dark #app-bar{ border-bottom-color:#2a2a2a; }
+    .app-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .app-title{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .app-title h1{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .app-logo{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; background:var(--accent); font-size:18px; flex:0 0 auto; }
+    .app-bar-actions{ display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+    #lang-select{ min-width:0; width:auto; padding:6px 8px; font-size:14px; min-height:40px; }
+    .icon-btn{ background:transparent; color:var(--text); border:1px solid #ccc; padding:0; width:40px; min-height:40px; font-size:18px; line-height:1; }
+    body.dark .icon-btn{ border-color:#444; }
+    .toolbar{ background:var(--card); border-radius:10px; padding:12px 14px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,0.06); display:flex; flex-direction:column; gap:12px; }
+    .toolbar-fields{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .toolbar-fields input[type="text"]{ flex:1 1 240px; }
+    .toolbar-fields input[type="date"]{ flex:0 1 170px; min-width:150px; padding:8px; border-radius:6px; border:1px solid #ccc; background:var(--card); color:var(--text); font-size:16px; font-family:inherit; min-height:40px; }
+    body.dark .toolbar-fields input[type="date"]{ border-color:#444; color-scheme:dark; }
+    .toolbar-check{ display:inline-flex; align-items:center; gap:6px; font-size:14px; color:var(--muted); }
+    .toolbar-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .primary-action{ padding:11px 22px; font-size:16px; font-weight:600; }
+    .menu-wrap{ position:relative; margin-left:auto; }
+    .menu{ position:absolute; right:0; top:calc(100% + 6px); min-width:220px; background:var(--card); color:var(--text); border:1px solid #ddd; border-radius:10px; box-shadow:0 8px 28px rgba(0,0,0,0.18); padding:6px; z-index:200; display:flex; flex-direction:column; gap:2px; }
+    .menu[hidden]{ display:none; }
+    body.dark .menu{ border-color:#333; }
+    .menu button{ background:transparent; color:var(--text); text-align:left; padding:10px 12px; border-radius:6px; min-height:42px; }
+    .menu button:hover, .menu button:focus-visible{ background:var(--th-bg); }
+    /* ===== Section tabs (top on desktop, bottom bar on phones) ===== */
+    #tab-nav{ display:flex; gap:2px; margin-top:8px; }
+    #tab-nav button{ background:transparent; color:var(--muted); border:none; border-bottom:3px solid transparent; border-radius:0; padding:9px 18px; font-weight:600; font-size:15px; min-height:42px; }
+    #tab-nav button:hover{ color:var(--text); background:transparent; }
+    #tab-nav button[aria-current="page"]{ color:var(--text); border-bottom-color:var(--accent); }
+    .tab-ico{ display:none; }
+    body[data-active="people"] [data-panel]:not([data-panel="people"]),
+    body[data-active="tasks"] [data-panel]:not([data-panel="tasks"]),
+    body[data-active="availability"] [data-panel]:not([data-panel="availability"]),
+    body[data-active="schedule"] [data-panel]:not([data-panel="schedule"]){ display:none !important; }
+    /* ===== Layout hardening (no sideways page scroll, contained tables) ===== */
+    textarea, input[type="text"], input[type="number"], input[type="date"], select{ box-sizing:border-box; max-width:100%; }
+    caption{ position:absolute !important; left:-10000px; width:1px; height:1px; overflow:hidden; } /* kept for screen readers, hidden visually */
+    .table-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    /* edge fades tell you a table / tab row can be scrolled sideways (classes toggled by script) */
+    .fade-r{ -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent); mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent); }
+    .fade-l{ -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 32px),transparent); mask-image:linear-gradient(to left,#000 calc(100% - 32px),transparent); }
+    .fade-l.fade-r{ -webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent); mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent); }
+    #fab-generate-btn{ transition:opacity .15s, transform .15s; }
+    #fab-generate-btn.fab-hidden{ opacity:0; pointer-events:none; transform:translateY(16px); }
     @media print{
       body{ background:#fff !important; color:#000 !important; max-width:none; }
       section, .fairness-box, .warning-box{ box-shadow:none !important; }
@@ -131,9 +211,38 @@
     @media (max-width:768px){ .table-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; } }
     /* ===== Mobile / tablet layout ===== */
     @media (max-width:640px){
-      body{ margin:10px auto; padding:0 8px; }
-      section{ padding:10px; border-radius:8px; }
-      h1{ font-size:1.4em; }
+      /* Task tables become one card per task, so every field (counts, effort, days) is reachable without sideways scrolling */
+      #kitchen-task-table thead, #work-task-table thead{ display:none; }
+      #kitchen-task-table, #kitchen-task-table tbody, #kitchen-task-table tr,
+      #work-task-table, #work-task-table tbody, #work-task-table tr{ display:block; width:100%; }
+      #kitchen-task-table tr, #work-task-table tr{ box-sizing:border-box; border:1px solid #e6e6e6; border-radius:8px; padding:6px 10px; margin-bottom:8px; }
+      body.dark #kitchen-task-table tr, body.dark #work-task-table tr{ border-color:#333; }
+      #kitchen-task-table td, #work-task-table td{ display:flex; align-items:center; justify-content:space-between; gap:10px; border:none; padding:6px 0; text-align:left; min-width:0; }
+      #kitchen-task-table td::before, #work-task-table td::before{ content:attr(data-label); color:var(--muted); font-size:13px; flex:0 0 auto; }
+      #kitchen-task-table td:first-child, #work-task-table td:first-child{ font-weight:600; font-size:1.05em; }
+      #kitchen-task-table td:first-child::before, #work-task-table td:first-child::before{ display:none; }
+      #kitchen-task-table td input[type="number"], #work-task-table td input[type="number"]{ width:84px; min-width:0; flex:0 0 auto; }
+      #kitchen-task-table td[data-label="Days Needed"], #work-task-table td[data-label="Days Needed"]{ flex-wrap:wrap; justify-content:flex-start; }
+      #kitchen-task-table td[data-label="Days Needed"]::before, #work-task-table td[data-label="Days Needed"]::before{ flex:0 0 100%; }
+      body{ margin:0 auto; padding:0 8px 96px; }
+      #app-bar{ margin:0 -8px 10px; padding:8px 10px; }
+      .app-logo{ width:30px; height:30px; font-size:16px; }
+      #app-bar{ padding-bottom:8px; }
+      #tab-nav{ position:fixed; left:0; right:0; bottom:0; margin:0; gap:0; background:var(--card); border-top:1px solid #e6e6e6; box-shadow:0 -2px 10px rgba(0,0,0,0.08); z-index:100; padding-bottom:env(safe-area-inset-bottom); }
+      body.dark #tab-nav{ border-top-color:#2a2a2a; }
+      #tab-nav button{ flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px 8px; font-size:11px; border-bottom:none; border-top:3px solid transparent; min-height:56px; }
+      #tab-nav button[aria-current="page"]{ border-top-color:var(--accent); }
+      .tab-ico{ display:block; font-size:20px; line-height:1; }
+      h1{ font-size:1em; }
+      .app-title h1{ white-space:normal; line-height:1.15; }
+      .toolbar{ padding:10px; }
+      .toolbar-fields input[type="text"], .toolbar-fields input[type="date"]{ flex:1 1 100%; }
+      .toolbar-actions{ display:grid; grid-template-columns:1fr 1fr; }
+      .toolbar-actions .primary-action{ grid-column:1 / -1; width:100%; padding:13px; }
+      .toolbar-actions button{ width:100%; }
+      .menu-wrap{ margin-left:0; }
+      .menu{ left:auto; right:0; min-width:210px; }
+      section{ padding:10px; border-radius:10px; }
       h2{ font-size:1.15em; }
       .input-group{ gap:8px; }
       .input-group input[type="text"], .input-group input[type="number"], .input-group select{
@@ -142,12 +251,8 @@
       /* Buttons inside an action row (Add Person, Generate/Download, Regenerate, Saved Weeks, etc.)
          each get their own full-width row instead of squeezing side by side. */
       .input-group button{ flex:1 1 100%; padding:12px 14px; }
-      .person-list-item{ flex-direction:column; align-items:stretch; }
-      .person-list-item > div:first-child{ font-weight:600; margin-bottom:2px; }
-      /* The 4 per-person buttons (Edit/Week Off/Week On/Remove) get a tidy 2x2 grid instead of
-         being crammed into one row. */
-      .person-btn-group{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; width:100%; }
-      .person-btn-group button{ width:100%; padding:10px 6px; font-size:13px; }
+      #people-list{ grid-template-columns:1fr; }
+      .workload-row .step-btn{ min-height:40px; padding:4px 14px; }
       table.schedule-table th, table.schedule-table td{ padding:6px 5px; font-size:13px; min-width:52px; }
       #availability-table th, #availability-table td{ padding:6px; }
       .avail-cell{ min-width:56px; }
@@ -163,16 +268,69 @@
       .modal label{ padding:4px 0; }
       .modal button, .modal-backdrop button{ min-width:44%; }
     }
+
+    .list-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); margin:0 !important; }
+    .list-row:last-child{ border-bottom:none; }
+    .list-who{ display:flex; flex-direction:column; min-width:0; }
+    .list-label{ font-size:12px; color:var(--muted); }
+    .list-name{ font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+    .list-acts{ display:flex; gap:6px; flex:0 0 auto; }
+    @media (max-width:640px){ .desktop-tip{ display:none; } }
+    .reset-zone{ background:#fff8e6; border:1px solid #f3d98b; }
+    body.dark .reset-zone{ background:#2b2412; border-color:#5c4a14; }
+    /* ===== Visual polish (step 6): one consistent look for cards, buttons, inputs, tables ===== */
+    :root{ --line:#e3e7ee; --radius:12px; --focus:#0b6cff; }
+    body.dark{ --line:#2e3238; --focus:#6db3ff; }
+    body{ font-size:15px; line-height:1.45; }
+    section{ border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 1px 3px rgba(0,0,0,.04); }
+    @media (min-width:641px){ section{ padding:16px; } }
+    body.dark section{ box-shadow:none; }
+    section h2{ font-size:19px; font-weight:650; letter-spacing:-.01em; margin:0; }
+    section > details > summary{ cursor:pointer; padding:2px 0 10px; list-style-position:inside; }
+    h3{ font-size:16px; }
+    .small-note, .tip, .note{ font-size:13px; color:var(--muted); line-height:1.5; }
+    /* buttons: filled blue = main action, soft grey = secondary, red text = destructive */
+    button{ border-radius:8px; font-weight:500; font-size:14px; transition:background .15s, border-color .15s, box-shadow .15s; }
+    button:hover:not([disabled]){ filter:brightness(1.06); }
+    button.secondary{ background:var(--th-bg); color:var(--text); border:1px solid var(--line); }
+    button.secondary:hover:not([disabled]){ filter:none; background:var(--line); }
+    body.dark button.secondary{ background:#23262b; }
+    body.dark button.secondary:hover:not([disabled]){ background:#2e3238; }
+    .menu button.secondary{ border-color:transparent; background:transparent; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea{ border-radius:8px; border:1px solid #cfd5df; }
+    body.dark input[type="text"], body.dark input[type="number"], body.dark input[type="date"], body.dark select, body.dark textarea{ border-color:#454a52; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .avail-cell:focus-visible{
+      outline:2px solid var(--focus); outline-offset:2px; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible{ border-color:var(--focus); }
+    th,td{ border-color:var(--line); }
+    body.dark th,body.dark td{ border-color:var(--line); }
+    th{ font-weight:600; font-size:13px; }
+    .person-list-item{ border-color:var(--line); }
+    body.dark .person-list-item{ border-color:var(--line); }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
 </head>
 <body>
-  <h1>Weekly Work Scheduler</h1>
+  <header id="app-bar">
+    <div class="app-row">
+    <div class="app-title"><span class="app-logo" aria-hidden="true">📅</span><h1>Weekly Work Scheduler</h1></div>
+    <div class="app-bar-actions">
+      <select id="lang-select" data-no-i18n aria-label="Language" title="Language"><option value="en">English</option><option value="sv">Svenska</option><option value="de">Deutsch</option></select>
+      <button id="darkmode-btn" type="button" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌓</button>
+    </div>
+    </div>
+    <nav id="tab-nav" aria-label="Sections">
+      <button type="button" data-go="people"><span class="tab-ico" aria-hidden="true">👥</span><span>People</span></button>
+      <button type="button" data-go="tasks"><span class="tab-ico" aria-hidden="true">📋</span><span>Tasks</span></button>
+      <button type="button" data-go="availability"><span class="tab-ico" aria-hidden="true">🗓️</span><span>Availability</span></button>
+      <button type="button" data-go="schedule"><span class="tab-ico" aria-hidden="true">✅</span><span>Schedule</span></button>
+    </nav>
+  </header>
 
   <button id="fab-generate-btn" type="button" aria-label="Generate Schedule">Generate Schedule</button>
 
-  <section id="people-section" aria-labelledby="people-h">
+  <section data-panel="people" id="people-section" aria-labelledby="people-h">
     <details open>
     <summary><h2 id="people-h" style="display:inline;">People</h2></summary>
     <div class="input-group" role="group" aria-label="Add person">
@@ -208,7 +366,7 @@
     </details>
   </section>
 
-  <section id="kitchen-section">
+  <section data-panel="tasks" id="kitchen-section">
     <details open>
     <summary><h2 style="display:inline;">Kitchen Tasks</h2></summary>
     <p style="font-size:13px;color:var(--muted); margin:0 0 6px 0;">Kitchen tasks are fixed (Breakfast, Lunch, Lunch Dishes, Dinner, Dinner Dishes) — only counts and days can be changed. Students are not scheduled for Lunch or Dinner cooking.</p>
@@ -216,7 +374,7 @@
       <table id="kitchen-task-table" aria-label="Kitchen tasks table">
         <caption>List of kitchen tasks</caption>
         <thead>
-          <tr><th>Task</th><th>People Needed</th><th>Days Needed</th></tr>
+          <tr><th>Task</th><th>People Needed</th><th title="How demanding one slot of this task is. 1 = normal, 2 = counts double in the fairness math.">Effort</th><th>Days Needed</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -224,7 +382,7 @@
     </details>
   </section>
 
-  <section id="work-section">
+  <section data-panel="tasks" id="work-section">
     <details open>
     <summary><h2 style="display:inline;">Work Duties</h2></summary>
     <div class="input-group">
@@ -238,16 +396,22 @@
     <div class="table-scroll">
       <table id="work-task-table" aria-label="Work tasks table">
         <caption>List of work tasks</caption>
-        <thead><tr><th>Task</th><th>People Needed</th><th>Days Needed</th><th>Remove</th></tr></thead>
+        <thead><tr><th>Task</th><th>People Needed</th><th title="How demanding one slot of this task is. 1 = normal, 2 = counts double in the fairness math.">Effort</th><th>Days Needed</th><th>Remove</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
     </details>
   </section>
 
-  <section id="availability-section">
+  <section data-panel="availability" id="availability-section">
     <details open>
     <summary><h2 style="display:inline;">Availability</h2></summary>
+    <div class="avail-legend" aria-hidden="false">
+      <span><span class="sw lvl-full"></span>Available for all slots</span>
+      <span><span class="sw lvl-part"></span>Some slots</span>
+      <span><span class="sw lvl-none"></span>Unavailable</span>
+      <span>Faded, dotted icon = prefer not</span>
+    </div>
     <div class="table-scroll">
       <table id="availability-table" aria-label="Availability grid">
         <caption>Availability per person and day — click a cell to edit (emoji = slot enabled)</caption>
@@ -258,7 +422,7 @@
       </table>
     </div>
     <p style="font-size:13px;color:var(--muted); margin-top:8px;">Click a cell to edit availability for that person/day (emoji = slot enabled). Work Duty and Lunch Dishes availability are linked, since they happen at the same time.</p>
-    <p class="small-note">🍳 Breakfast &nbsp; 🥗 Lunch &nbsp; 🍽️ Lunch Dishes &nbsp; 🍝 Dinner &nbsp; 🧽 Dinner Dishes &nbsp; ⚙️ Work Duty</p>
+    <p class="small-note"><span style="white-space:nowrap">🍳 <span>Breakfast</span></span> &nbsp; <span style="white-space:nowrap">🥗 <span>Lunch</span></span> &nbsp; <span style="white-space:nowrap">🍽️ <span>Lunch Dishes</span></span> &nbsp; <span style="white-space:nowrap">🍝 <span>Dinner</span></span> &nbsp; <span style="white-space:nowrap">🧽 <span>Dinner Dishes</span></span> &nbsp; <span style="white-space:nowrap">⚙️ <span>Work Duty</span></span></p>
     <div class="input-group">
       <label for="copy-avail-from" class="sr-only">Copy availability from</label>
       <select id="copy-avail-from" aria-label="Copy availability from"></select>
@@ -271,19 +435,32 @@
     </details>
   </section>
 
-  <div class="input-group" style="margin-bottom:12px;">
-    <label for="week-label" class="sr-only">Week label</label>
-    <input id="week-label" type="text" placeholder="Week label (e.g. Week of Jul 6)" style="min-width:220px;" />
-    <button id="generate-btn" type="button">Generate Schedule</button>
-    <button id="clear-btn" type="button" class="secondary">Clear Schedule</button>
-    <button id="download-btn" type="button" class="secondary">Download CSV</button>
-    <button id="download-pdf-btn" type="button" class="secondary">Download PDF</button>
-    <button id="darkmode-btn" type="button" class="secondary">Toggle Dark Mode</button>
+  <div class="toolbar" id="toolbar" data-panel="schedule">
+    <div class="toolbar-fields">
+      <label for="week-label" class="sr-only">Week label</label>
+      <input id="week-label" type="text" placeholder="Week label (e.g. Week of Jul 6)" />
+      <label for="week-start" class="sr-only">First day of the week</label>
+      <input id="week-start" type="date" title="Date of the first day (Monday) of this week — used for calendar export" />
+      <label class="toolbar-check"><input type="checkbox" id="carry-toggle" checked> Balance with saved weeks</label>
+    </div>
+    <div class="toolbar-actions">
+      <button id="generate-btn" type="button" class="primary-action">Generate Schedule</button>
+      <button id="clear-btn" type="button" class="secondary">Clear Schedule</button>
+      <div class="menu-wrap">
+        <button id="export-menu-btn" type="button" class="secondary" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu">Export ▾</button>
+        <div id="export-menu" class="menu" role="menu" hidden>
+          <button id="download-btn" type="button" role="menuitem">Download CSV</button>
+          <button id="download-pdf-btn" type="button" role="menuitem">Download PDF</button>
+          <button id="person-sheet-btn" type="button" role="menuitem" title="A one-page 'my week' sheet for one person, or one page per person">Person Sheets (PDF)</button>
+          <button id="ics-btn" type="button" role="menuitem" title="Add a person's week to Google/Apple/Outlook calendar">Calendar Export (.ics)</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <section id="schedule-section">
+  <section data-panel="schedule" id="schedule-section">
     <h2 id="kitchen-schedule-h">Generated Kitchen Schedule</h2>
-    <p style="font-size:13px;color:var(--muted);margin:0 0 6px 0;">Tip: click or tap a cell, then click another cell in the same row to swap them — or drag one onto the other with a mouse. Double-click an assigned cell in the grid to lock it (🔒) so it survives the next Generate. On a person's <strong>name</strong> in the header row: click to see all of their tasks for the week, double-click to lock or unlock all of them at once.</p>
+    <p class="desktop-tip" style="font-size:13px;color:var(--muted);margin:0 0 6px 0;">Tip: click or tap a cell, then click another cell in the same row to swap them — or drag one onto the other with a mouse. Double-click an assigned cell in the grid to lock it (🔒) so it survives the next Generate. On a person's name in the header row: click to see all of their tasks for the week, double-click to lock or unlock all of them at once.</p>
     <div class="input-group" style="margin:0 0 8px 0;">
       <button id="view-toggle-btn" type="button" class="secondary">Switch to List View</button>
     </div>
@@ -299,6 +476,7 @@
         <button id="regen-kitchen-only-btn" type="button" class="secondary">Regenerate Only Kitchen (Whole Week)</button>
         <button id="regen-work-only-btn" type="button" class="secondary">Regenerate Only Work Duty (Whole Week)</button>
         <button id="undo-swap-btn" type="button" class="secondary">Undo Last Swap</button>
+        <button id="why-btn" type="button" class="secondary" title="Select an assigned cell, then press this (or right-click / long-press the cell)">Why this person?</button>
       </div>
       <div class="input-group" style="margin:0 0 4px 0;">
         <label for="saved-weeks-select" class="sr-only">Saved weeks</label>
@@ -312,14 +490,14 @@
     <div id="schedule-week-label" style="font-weight:600;color:var(--muted);margin:-4px 0 8px 0;"></div>
 
     <div id="schedule-table-view">
-      <div style="overflow:auto;"><table id="kitchen-schedule-table" class="schedule-table" aria-labelledby="kitchen-schedule-h"></table></div>
+      <div class="table-scroll"><table id="kitchen-schedule-table" class="schedule-table" aria-labelledby="kitchen-schedule-h"></table></div>
 
       <h2 id="work-schedule-h">Generated Work Duties Schedule</h2>
-      <div style="overflow:auto;"><table id="work-schedule-table" class="schedule-table" aria-labelledby="work-schedule-h"></table></div>
+      <div class="table-scroll"><table id="work-schedule-table" class="schedule-table" aria-labelledby="work-schedule-h"></table></div>
     </div>
 
     <div id="schedule-list-view" style="display:none;">
-      <p class="small-note">Tap a day to see that day's kitchen and work assignments. This view is read-only — switch to Table View to swap or lock assignments.</p>
+      <p class="small-note">Tap a day to see that day's kitchen and work assignments. Use Change, 🔒 and ? on a line to swap, lock or see why.</p>
       <div id="list-view-day-tabs" class="day-tabs-row"></div>
       <div id="list-view-content"></div>
     </div>
@@ -333,8 +511,8 @@
   </section>
 
   <!-- Reset area -->
-  <section style="background:#fff8e1;border:2px solid #ffeb3b;">
-    <h3 style="color:#ff6f00; margin:0 0 6px 0;">⚠️ Reset All Data</h3>
+  <section data-panel="people" class="reset-zone">
+    <h3 style="color:#c76a00; margin:0 0 6px 0;">⚠️ Reset All Data</h3>
     <p style="margin:0 0 8px 0;color:#333;">This will permanently clear all saved people, tasks and availability.</p>
     <button id="reset-all-btn" type="button" class="danger">Reset All Data</button>
   </section>
@@ -342,6 +520,397 @@
   <div id="modal-container" aria-hidden="true"></div>
 
   <script>
+/* ===== i18n: English (default), Swedish, German =====
+   English text stays the canonical text in the code and in saved data. This layer translates what
+   is DISPLAYED (text nodes + placeholder/title/aria-label), and a MutationObserver keeps newly
+   created UI translated too. tr() translates strings for PDFs/exports. */
+(function(){
+  'use strict';
+  var LS_KEY = 'ws_lang';
+  var LOCALES = { en:'en-GB', sv:'sv-SE', de:'de-DE' };
+  var lang = 'en';
+  var exact = new Map();
+  var patterns = [];
+  function X(en, sv, de){ exact.set(en, { sv: sv, de: de }); }
+  function P(re, sv, de){ patterns.push({ re: re, sv: sv, de: de }); }
+
+  /* ---------- exact strings ---------- */
+  X('Weekly Work Scheduler','Veckoschema för arbetsuppgifter','Wochen-Arbeitsplaner');
+  X('Generate Schedule','Skapa schema','Zeitplan erstellen');
+  X('People','Personer','Personen');
+  X('Person name','Personens namn','Name der Person');
+  X('Gender','Kön','Geschlecht');
+  X('Male','Man','Männlich');
+  X('Female','Kvinna','Weiblich');
+  X('Student or Staff','Student eller personal','Student oder Personal');
+  X('Staff','Personal','Personal');
+  X('Student','Student','Student');
+  X('Add Person','Lägg till person','Person hinzufügen');
+  X('Add person','Lägg till person','Person hinzufügen');
+  X('Export JSON','Exportera JSON','JSON exportieren');
+  X('Import JSON','Importera JSON','JSON importieren');
+  X('Sort A–Z','Sortera A–Ö','Sortieren A–Z');
+  X('Sort by Role','Sortera efter roll','Nach Rolle sortieren');
+  X("Bulk add: paste one name per line. They'll all use the Gender/Role selected above.",'Massinläggning: klistra in ett namn per rad. Alla får det kön och den roll som valts ovan.','Mehrfach hinzufügen: ein Name pro Zeile einfügen. Alle erhalten das oben gewählte Geschlecht und die gewählte Rolle.');
+  X('Add All','Lägg till alla','Alle hinzufügen');
+  X('Kitchen Tasks','Köksuppgifter','Küchenaufgaben');
+  X('Kitchen tasks are fixed (Breakfast, Lunch, Lunch Dishes, Dinner, Dinner Dishes) — only counts and days can be changed. Students are not scheduled for Lunch or Dinner cooking.','Köksuppgifterna är fasta (Frukost, Lunch, Lunchdisk, Middag, Middagsdisk) – bara antal och dagar kan ändras. Studenter schemaläggs inte för lunch- eller middagsmatlagning.','Die Küchenaufgaben sind fest (Frühstück, Mittagessen, Mittagsabwasch, Abendessen, Abendabwasch) – nur Anzahl und Tage können geändert werden. Studenten werden nicht für das Kochen von Mittag- oder Abendessen eingeplant.');
+  X('List of kitchen tasks','Lista över köksuppgifter','Liste der Küchenaufgaben');
+  X('Kitchen tasks table','Tabell över köksuppgifter','Tabelle der Küchenaufgaben');
+  X('Task','Uppgift','Aufgabe');
+  X('People Needed','Antal personer','Benötigte Personen');
+  X('People needed','Antal personer','Benötigte Personen');
+  X('Effort','Arbetsinsats','Aufwand');
+  X('How demanding one slot of this task is. 1 = normal, 2 = counts double in the fairness math.','Hur krävande ett pass av uppgiften är. 1 = normalt, 2 = räknas dubbelt i rättvisenberäkningen.','Wie anspruchsvoll ein Einsatz dieser Aufgabe ist. 1 = normal, 2 = zählt doppelt in der Fairness-Berechnung.');
+  X('Effort per slot (1 = normal)','Arbetsinsats per pass (1 = normalt)','Aufwand pro Einsatz (1 = normal)');
+  X('Days Needed','Dagar','Benötigte Tage');
+  X('Breakfast','Frukost','Frühstück');
+  X('Lunch','Lunch','Mittagessen');
+  X('Lunch Dishes','Lunchdisk','Mittagsabwasch');
+  X('Dinner','Middag','Abendessen');
+  X('Dinner Dishes','Middagsdisk','Abendabwasch');
+  X('Work Duties','Arbetsuppgifter','Arbeitsdienste');
+  X('Work Duty','Arbetsuppgift','Arbeitsdienst');
+  X('Work duty','Arbetsuppgift','Arbeitsdienst');
+  X('Any','Valfri','Egal');
+  X('Add Task','Lägg till uppgift','Aufgabe hinzufügen');
+  X('Enter task (e.g. Guard)','Ange uppgift (t.ex. Vakt)','Aufgabe eingeben (z. B. Wache)');
+  X('Gender required','Krav på kön','Erforderliches Geschlecht');
+  X('List of work tasks','Lista över arbetsuppgifter','Liste der Arbeitsaufgaben');
+  X('Work tasks table','Tabell över arbetsuppgifter','Tabelle der Arbeitsaufgaben');
+  X('Remove','Ta bort','Entfernen');
+  X('Availability','Tillgänglighet','Verfügbarkeit');
+  X('Availability per person and day — click a cell to edit (emoji = slot enabled)','Tillgänglighet per person och dag – klicka på en ruta för att redigera (emoji = pass aktivt)','Verfügbarkeit pro Person und Tag – auf eine Zelle klicken zum Bearbeiten (Emoji = Einsatz aktiv)');
+  X('Availability grid','Tillgänglighetsschema','Verfügbarkeitsraster');
+  X('Person','Person','Person');
+  X('Mon','Mån','Mo'); X('Tue','Tis','Di'); X('Wed','Ons','Mi'); X('Thu','Tors','Do'); X('Fri','Fre','Fr'); X('Sat','Lör','Sa'); X('Sun','Sön','So');
+  X('Click a cell to edit availability for that person/day (emoji = slot enabled). Work Duty and Lunch Dishes availability are linked, since they happen at the same time.','Klicka på en ruta för att redigera tillgängligheten för personen och dagen (emoji = pass aktivt). Tillgängligheten för arbetsuppgift och lunchdisk är kopplad, eftersom de sker samtidigt.','Auf eine Zelle klicken, um die Verfügbarkeit dieser Person an diesem Tag zu bearbeiten (Emoji = Einsatz aktiv). Die Verfügbarkeit für Arbeitsdienst und Mittagsabwasch ist verknüpft, da beides gleichzeitig stattfindet.');
+  X('🍳 Breakfast   🥗 Lunch   🍽️ Lunch Dishes   🍝 Dinner   🧽 Dinner Dishes   ⚙️ Work Duty','🍳 Frukost   🥗 Lunch   🍽️ Lunchdisk   🍝 Middag   🧽 Middagsdisk   ⚙️ Arbetsuppgift','🍳 Frühstück   🥗 Mittagessen   🍽️ Mittagsabwasch   🍝 Abendessen   🧽 Abendabwasch   ⚙️ Arbeitsdienst');
+  X('Copy availability from','Kopiera tillgänglighet från','Verfügbarkeit kopieren von');
+  X('Copy availability to','Kopiera tillgänglighet till','Verfügbarkeit kopieren nach');
+  X('Copy Availability','Kopiera tillgänglighet','Verfügbarkeit kopieren');
+  X('Overwrites the "to" person\'s whole week','Skriver över hela veckan för mottagaren','Überschreibt die ganze Woche der Zielperson');
+  X('Week label','Veckoetikett','Wochenbezeichnung');
+  X('Week label (e.g. Week of Jul 6)','Veckoetikett (t.ex. Vecka 28)','Wochenbezeichnung (z. B. Woche vom 6. Juli)');
+  X('First day of the week','Veckans första dag','Erster Tag der Woche');
+  X('Date of the first day (Monday) of this week — used for calendar export','Datum för veckans första dag (måndag) – används för kalenderexport och datum i schemat','Datum des ersten Tages (Montag) dieser Woche – wird für Kalenderexport und Datumsanzeige verwendet');
+  X('Clear Schedule','Rensa schema','Zeitplan löschen');
+  X('Balance with saved weeks','Jämna ut mot sparade veckor','Mit gespeicherten Wochen ausgleichen');
+  X('Download CSV','Ladda ner CSV','CSV herunterladen');
+  X('Download PDF','Ladda ner PDF','PDF herunterladen');
+  X('Calendar Export (.ics)','Kalenderexport (.ics)','Kalenderexport (.ics)');
+  X("Add a person's week to Google/Apple/Outlook calendar","Lägg till en persons vecka i Google-, Apple- eller Outlook-kalendern","Die Woche einer Person zum Google-/Apple-/Outlook-Kalender hinzufügen");
+  X('Person Sheets (PDF)','Personblad (PDF)','Personenblätter (PDF)');
+  X("A one-page 'my week' sheet for one person, or one page per person",'Ett enkelt "min vecka"-blad för en person, eller ett blad per person','Ein „Meine Woche“-Blatt für eine Person oder ein Blatt pro Person');
+  X('Toggle Dark Mode','Växla mörkt läge','Dunkelmodus umschalten');
+  X('Generated Kitchen Schedule','Skapat köksschema','Erstellter Küchenplan');
+  X("Tip: click or tap a cell, then click another cell in the same row to swap them — or drag one onto the other with a mouse. Double-click an assigned cell in the grid to lock it (🔒) so it survives the next Generate. On a person's name in the header row: click to see all of their tasks for the week, double-click to lock or unlock all of them at once.",'Tips: klicka eller tryck på en ruta och sedan på en annan ruta på samma rad för att byta plats – eller dra den ena till den andra med musen. Dubbelklicka på en tilldelad ruta för att låsa den (🔒) så att den överlever nästa generering. På en persons namn i rubrikraden: klicka för att se alla personens uppgifter under veckan, dubbelklicka för att låsa eller låsa upp alla på en gång.','Tipp: Eine Zelle anklicken oder antippen und dann eine andere Zelle in derselben Zeile anklicken, um sie zu tauschen – oder mit der Maus eine auf die andere ziehen. Doppelklick auf eine belegte Zelle sperrt sie (🔒), sodass sie die nächste Erstellung übersteht. Auf den Namen einer Person in der Kopfzeile: Klick zeigt alle ihre Aufgaben der Woche, Doppelklick sperrt bzw. entsperrt alle auf einmal.');
+  X('Switch to List View','Växla till listvy','Zur Listenansicht wechseln');
+  X('Switch to Table View','Växla till tabellvy','Zur Tabellenansicht wechseln');
+  X('More schedule options (regenerate, undo, saved weeks)','Fler schemaalternativ (skapa om, ångra, sparade veckor)','Weitere Optionen (neu erstellen, rückgängig, gespeicherte Wochen)');
+  X('Day to regenerate','Dag att skapa om','Tag zum Neuerstellen');
+  X('Regenerate Just This Day','Skapa om bara den här dagen','Nur diesen Tag neu erstellen');
+  X('Regenerate Only Kitchen (Whole Week)','Skapa om endast köket (hela veckan)','Nur Küche neu erstellen (ganze Woche)');
+  X('Regenerate Only Work Duty (Whole Week)','Skapa om endast arbetsuppgifter (hela veckan)','Nur Arbeitsdienste neu erstellen (ganze Woche)');
+  X('Undo Last Swap','Ångra senaste bytet','Letzten Tausch rückgängig machen');
+  X('Why this person?','Varför just den här personen?','Warum diese Person?');
+  X('Select an assigned cell, then press this (or right-click / long-press the cell)','Markera en tilldelad ruta och tryck sedan här (eller högerklicka / tryck länge på rutan)','Eine belegte Zelle auswählen und dann hier drücken (oder Rechtsklick / langes Drücken auf die Zelle)');
+  X('Saved weeks','Sparade veckor','Gespeicherte Wochen');
+  X('— Saved weeks —','— Sparade veckor —','— Gespeicherte Wochen —');
+  X('Save Current As New','Spara nuvarande som ny','Aktuelle als neu speichern');
+  X('Load Selected','Läs in vald','Auswahl laden');
+  X('Delete Selected','Ta bort vald','Auswahl löschen');
+  X('Generated Work Duties Schedule','Skapat schema för arbetsuppgifter','Erstellter Arbeitsdienstplan');
+  X("Tap a day to see that day's kitchen and work assignments. Use Change, 🔒 and ? on a line to swap, lock or see why.","Tryck på en dag för att se dagens köks- och arbetsuppgifter. Använd Ändra, 🔒 och ? på en rad för att byta, låsa eller se varför.","Einen Tag antippen, um die Küchen- und Arbeitsaufgaben dieses Tages zu sehen. „Ändern“, 🔒 und ? in einer Zeile tauschen, sperren oder zeigen den Grund.");
+  X('Fairness summary (assignments per person)','Rättvisesammanställning (uppgifter per person)','Fairness-Übersicht (Aufgaben pro Person)');
+  X('Fairness Summary (assignments per person)','Rättvisesammanställning (uppgifter per person)','Fairness-Übersicht (Aufgaben pro Person)');
+  X('⚠️ Reset All Data','⚠️ Återställ all data','⚠️ Alle Daten zurücksetzen');
+  X('This will permanently clear all saved people, tasks and availability.','Detta raderar permanent alla sparade personer, uppgifter och tillgänglighet.','Dadurch werden alle gespeicherten Personen, Aufgaben und Verfügbarkeiten dauerhaft gelöscht.');
+  X('Reset All Data','Återställ all data','Alle Daten zurücksetzen');
+  X('Click, tap, or drag to swap this assignment with another cell in the same row. Double-click to lock or unlock it.','Klicka, tryck eller dra för att byta den här uppgiften med en annan ruta på samma rad. Dubbelklicka för att låsa eller låsa upp.','Anklicken, antippen oder ziehen, um diese Aufgabe mit einer anderen Zelle in derselben Zeile zu tauschen. Doppelklick zum Sperren oder Entsperren.');
+  X('Kitchen Schedule','Köksschema','Küchenplan');
+  X('Work Duties Schedule','Schema för arbetsuppgifter','Arbeitsdienstplan');
+  X('Workload %','Arbetsbelastning %','Auslastung %');
+  X('My week','Min vecka','Meine Woche');
+  X('Language','Språk','Sprache');
+  /* generated UI */
+  X('Day','Dag','Tag'); X('Slot','Pass','Einsatz');
+  X('Workload','Arbetsbelastning','Auslastung'); X('Kitchen','Kök','Küche'); X('Work','Arbete','Arbeit'); X('Total','Totalt','Gesamt');
+  X('Edit','Redigera','Bearbeiten'); X('Week Off','Ledig veckan','Woche frei'); X('Week On','Tillgänglig veckan','Woche verfügbar');
+  X('Mark unavailable for every slot, every day this week','Markera som otillgänglig för alla pass, alla dagar denna vecka','Für jeden Einsatz an jedem Tag dieser Woche als nicht verfügbar markieren');
+  X('Mark available for every slot, every day this week','Markera som tillgänglig för alla pass, alla dagar denna vecka','Für jeden Einsatz an jedem Tag dieser Woche als verfügbar markieren');
+  X('Save','Spara','Speichern'); X('Cancel','Avbryt','Abbrechen'); X('Done','Klar','Fertig'); X('OK','OK','OK'); X('Close','Stäng','Schließen'); X('Change','Ändra','Ändern');
+  X('Mark Whole Day Unavailable','Markera hela dagen som otillgänglig','Ganzen Tag als nicht verfügbar markieren');
+  X('Mark Whole Day Available','Markera hela dagen som tillgänglig','Ganzen Tag als verfügbar markieren');
+  X('Whole Day: Prefer Not','Hela dagen: helst inte','Ganzer Tag: lieber nicht');
+  X('Available','Tillgänglig','Verfügbar'); X('Prefer not','Helst inte','Lieber nicht'); X('Unavailable','Otillgänglig','Nicht verfügbar');
+  X('Everyone','Alla','Alle');
+  X('Person sheet — who is it for? ("Everyone" = one page each)','Personblad – till vem? ("Alla" = ett blad var)','Personenblatt – für wen? („Alle“ = je eine Seite)');
+  X('Calendar export — whose week?','Kalenderexport – vems vecka?','Kalenderexport – wessen Woche?');
+  X('Please confirm','Bekräfta','Bitte bestätigen'); X('Notice','Meddelande','Hinweis'); X('Please enter a value','Ange ett värde','Bitte einen Wert eingeben');
+  X('Availability check','Tillgänglighetskontroll','Verfügbarkeitsprüfung'); X('Check the date','Kontrollera datumet','Datum prüfen');
+  X('Heads up — a few spots needed extra help:','Observera – några pass behövde extra hjälp:','Hinweis – bei einigen Einsätzen musste nachgeholfen werden:');
+  X('Generate a schedule first.','Skapa ett schema först.','Bitte zuerst einen Zeitplan erstellen.');
+  X('Generate a full schedule first.','Skapa ett fullständigt schema först.','Bitte zuerst einen vollständigen Zeitplan erstellen.');
+  X('Add people first.','Lägg till personer först.','Bitte zuerst Personen hinzufügen.');
+  X('Nothing to undo.','Inget att ångra.','Nichts zum Rückgängigmachen.');
+  X('Name required','Namn krävs','Name erforderlich'); X('Task name required','Uppgiftens namn krävs','Aufgabenname erforderlich');
+  X('Another person already has that name','En annan person har redan det namnet','Eine andere Person hat bereits diesen Namen');
+  X('Person already exists','Personen finns redan','Person existiert bereits');
+  X('Paste at least one name first.','Klistra in minst ett namn först.','Bitte zuerst mindestens einen Namen einfügen.');
+  X('Add at least two people first.','Lägg till minst två personer först.','Bitte zuerst mindestens zwei Personen hinzufügen.');
+  X('Pick two different people.','Välj två olika personer.','Bitte zwei verschiedene Personen wählen.');
+  X('Pick a saved week first.','Välj en sparad vecka först.','Bitte zuerst eine gespeicherte Woche wählen.');
+  X('Import completed','Importen är klar','Import abgeschlossen'); X('Invalid JSON file','Ogiltig JSON-fil','Ungültige JSON-Datei');
+  X('Importing will replace current data. Continue?','Importen ersätter nuvarande data. Fortsätta?','Der Import ersetzt die aktuellen Daten. Fortfahren?');
+  X('Are you sure you want to reset ALL saved data?','Är du säker på att du vill återställa ALL sparad data?','Sollen wirklich ALLE gespeicherten Daten zurückgesetzt werden?');
+  X('This will permanently clear all people, tasks and availability.\n\nA backup JSON file of your current data will be downloaded automatically first, so you can re-import it later if needed.\n\nContinue?','Detta raderar permanent alla personer, uppgifter och all tillgänglighet.\n\nEn JSON-säkerhetskopia av dina nuvarande data laddas först ner automatiskt, så att du kan importera den igen senare vid behov.\n\nFortsätta?','Dadurch werden alle Personen, Aufgaben und Verfügbarkeiten dauerhaft gelöscht.\n\nZuvor wird automatisch eine JSON-Sicherung Ihrer aktuellen Daten heruntergeladen, damit Sie sie bei Bedarf später wieder importieren können.\n\nFortfahren?');
+  X('All data cleared. A backup of your previous data was downloaded before clearing.','All data har raderats. En säkerhetskopia av dina tidigare data laddades ner före raderingen.','Alle Daten wurden gelöscht. Vor dem Löschen wurde eine Sicherung der bisherigen Daten heruntergeladen.');
+  X('Name this saved week:','Namnge den sparade veckan:','Diese gespeicherte Woche benennen:');
+  X('Which date is the first day of this week (Monday)? Format: YYYY-MM-DD','Vilket datum är veckans första dag (måndag)? Format: ÅÅÅÅ-MM-DD','Welches Datum ist der erste Tag dieser Woche (Montag)? Format: JJJJ-MM-TT');
+  X("That date isn't valid. Please use the format YYYY-MM-DD, e.g. 2026-12-14.",'Datumet är ogiltigt. Använd formatet ÅÅÅÅ-MM-DD, t.ex. 2026-12-14.','Dieses Datum ist ungültig. Bitte das Format JJJJ-MM-TT verwenden, z. B. 2026-12-14.');
+  X('PDF export needs an internet connection to load (it uses a small external library).','PDF-export kräver internetanslutning för att laddas (den använder ett litet externt bibliotek).','Der PDF-Export benötigt zum Laden eine Internetverbindung (er nutzt eine kleine externe Bibliothek).');
+  X('Renaming clears the currently generated schedule (it referenced the old name). Continue?','Namnbytet rensar det nuvarande schemat (det hänvisade till det gamla namnet). Fortsätta?','Das Umbenennen löscht den aktuell erstellten Zeitplan (er verweist auf den alten Namen). Fortfahren?');
+  X("Only an assigned cell can be locked — there's nothing here to keep in place.",'Bara en tilldelad ruta kan låsas – det finns inget här att hålla kvar.','Nur eine belegte Zelle kann gesperrt werden – hier gibt es nichts festzuhalten.');
+  X("This person has more than one Work Duty that day — locking isn't supported for combined cells yet.",'Personen har fler än en arbetsuppgift den dagen – låsning stöds ännu inte för kombinerade rutor.','Diese Person hat an dem Tag mehr als einen Arbeitsdienst – Sperren wird für kombinierte Zellen noch nicht unterstützt.');
+  X('You can only swap assignments within the same row (same day, and same task for kitchen).','Du kan bara byta uppgifter inom samma rad (samma dag, och samma uppgift i köket).','Aufgaben können nur innerhalb derselben Zeile getauscht werden (gleicher Tag, in der Küche auch gleiche Aufgabe).');
+  X('One of these cells is locked. Double-click it to unlock before swapping.','En av rutorna är låst. Dubbelklicka på den för att låsa upp innan du byter.','Eine dieser Zellen ist gesperrt. Zum Entsperren doppelklicken, bevor getauscht wird.');
+  X('This cell is locked. Double-click it to unlock before swapping.','Rutan är låst. Dubbelklicka på den för att låsa upp innan du byter.','Diese Zelle ist gesperrt. Zum Entsperren doppelklicken, bevor getauscht wird.');
+  X('Swap anyway?','Byta ändå?','Trotzdem tauschen?');
+  X('First tap/click an assigned cell in the schedule to select it, then press "Why this person?". (You can also right-click a cell, or long-press it on a phone.)','Tryck eller klicka först på en tilldelad ruta i schemat för att markera den och tryck sedan på "Varför just den här personen?". (Du kan också högerklicka på en ruta, eller trycka länge på den i en mobil.)','Zuerst eine belegte Zelle im Plan antippen oder anklicken und dann „Warum diese Person?“ drücken. (Alternativ Rechtsklick auf die Zelle oder auf dem Handy langes Drücken.)');
+  X('Generate anyway? (The generator will use whoever it can, and flag gaps afterward.)','Skapa ändå? (Generatorn använder den den kan och markerar luckor efteråt.)','Trotzdem erstellen? (Es werden die verfügbaren Personen genutzt und Lücken anschließend markiert.)');
+  X("Some requirements can't be fully met with the current availability:","Vissa krav kan inte uppfyllas fullt ut med nuvarande tillgänglighet:","Einige Anforderungen können mit der aktuellen Verfügbarkeit nicht vollständig erfüllt werden:");
+  X('Regenerate ALL kitchen tasks for the whole week? Work Duty assignments stay exactly as they are.','Skapa om ALLA köksuppgifter för hela veckan? Arbetsuppgifterna förblir precis som de är.','ALLE Küchenaufgaben der ganzen Woche neu erstellen? Die Arbeitsdienste bleiben unverändert.');
+  X('Regenerate ALL Work Duty assignments for the whole week? Kitchen tasks stay exactly as they are.','Skapa om ALLA arbetsuppgifter för hela veckan? Köksuppgifterna förblir precis som de är.','ALLE Arbeitsdienste der ganzen Woche neu erstellen? Die Küchenaufgaben bleiben unverändert.');
+  X('Tap Change to give an assignment to someone else, 🔒 to keep it through the next regenerate, or ? to see why.','Tryck på Ändra för att ge en uppgift till någon annan, 🔒 för att behålla den vid nästa omgenerering, eller ? för att se varför.','„Ändern“ gibt eine Aufgabe an jemand anderen, 🔒 behält sie bei der nächsten Neuerstellung, ? zeigt den Grund.');
+  X('Generate a schedule first.','Skapa ett schema först.','Bitte zuerst einen Zeitplan erstellen.');
+  X('— unassigned —','— ej tilldelad —','— nicht zugewiesen —');
+  X('No work duties scheduled this day.','Inga arbetsuppgifter schemalagda den här dagen.','An diesem Tag sind keine Arbeitsdienste eingeplant.');
+  X('Lock in place','Lås på plats','Fixieren'); X('Unlock','Lås upp','Entsperren'); X('Give this to someone else','Ge detta till någon annan','Jemand anderem geben');
+  X('🔒 You locked this assignment, so the generator keeps it.','🔒 Du har låst den här uppgiften, så generatorn behåller den.','🔒 Sie haben diese Aufgabe gesperrt, daher behält sie der Generator.');
+  X('⚠️ They marked this slot "prefer not". It was used because the alternatives were worse overall.','⚠️ De har markerat passet som "helst inte". Det användes eftersom alternativen totalt sett var sämre.','⚠️ Diese Person hat den Einsatz als „lieber nicht“ markiert. Er wurde genutzt, weil die Alternativen insgesamt schlechter waren.');
+  X('⚠️ They are marked unavailable for this slot (placed manually, or nobody else was free).','⚠️ De är markerade som otillgängliga för passet (placerade manuellt, eller så var ingen annan ledig).','⚠️ Diese Person ist für den Einsatz als nicht verfügbar markiert (manuell gesetzt oder niemand sonst war frei).');
+  X('✓ They are available for this slot.','✓ De är tillgängliga för passet.','✓ Diese Person ist für den Einsatz verfügbar.');
+  X('Student: students are filled in first, staff only after.','Student: studenter fylls på först, personal först därefter.','Student: Studenten werden zuerst eingeplant, Personal erst danach.');
+  X("Staff: used once students' own shares are filled.",'Personal: används när studenternas egna andelar är fyllda.','Personal: wird eingesetzt, sobald die Anteile der Studenten gefüllt sind.');
+  X('Nobody else was available for this slot.','Ingen annan var tillgänglig för passet.','Für diesen Einsatz war niemand sonst verfügbar.');
+  X('Unknown person.','Okänd person.','Unbekannte Person.');
+  X('Kitchen Tasks','Köksuppgifter','Küchenaufgaben');
+  X('kitchen tasks','köksuppgifter','Küchenaufgaben'); X('work duties','arbetsuppgifter','Arbeitsdienste');
+  X('— prefer not','— helst inte','— lieber nicht');
+  X(' (student)',' (student)',' (Student)');
+  X('Heads up:','Observera:','Hinweis:');
+  X('Tasks','Uppgifter','Aufgaben');
+  X('Enter name','Ange namn','Namen eingeben');
+  X('Schedule','Schema','Zeitplan');
+  X('Sections','Avsnitt','Bereiche');
+  X('Export ▾','Exportera ▾','Exportieren ▾');
+  X("Your data is only stored in this browser and you haven't made a backup yet.",'Dina data lagras bara i den här webbläsaren och du har inte gjort någon säkerhetskopia ännu.','Ihre Daten werden nur in diesem Browser gespeichert und Sie haben noch keine Sicherung erstellt.');
+  X('Back up now','Säkerhetskopiera nu','Jetzt sichern');
+  X('Remind me in a week','Påminn mig om en vecka','In einer Woche erinnern');
+  P(/^Your data is only stored in this browser, and your last backup was (\d+) days ago\.$/,'Dina data lagras bara i den här webbläsaren, och din senaste säkerhetskopia gjordes för {1} dagar sedan.','Ihre Daten werden nur in diesem Browser gespeichert, und Ihre letzte Sicherung war vor {1} Tagen.');
+
+  /* ---------- patterns (regex on the English text; {N} = capture N as-is, {tN} = translated, {lN} = comma list translated) ---------- */
+  var D='(Mon|Tue|Wed|Thu|Fri|Sat|Sun)';
+  P(/^Mark (.+) unavailable for the ENTIRE week\?$/,'Markera {1} som otillgänglig för HELA veckan?','{1} für die GANZE Woche als nicht verfügbar markieren?');
+  P(/^Mark (.+) available for the ENTIRE week\?$/,'Markera {1} som tillgänglig för HELA veckan?','{1} für die GANZE Woche als verfügbar markieren?');
+  P(/^Remove (.+)\?$/,'Ta bort {1}?','{1} entfernen?');
+  P(/^Copy (.+)'s whole-week availability onto (.+)\? This overwrites (.+)'s current availability\.$/,'Kopiera {1}s tillgänglighet för hela veckan till {2}? Detta skriver över {3}s nuvarande tillgänglighet.','Die Wochenverfügbarkeit von {1} auf {2} kopieren? Dadurch wird die aktuelle Verfügbarkeit von {3} überschrieben.');
+  P(/^(.+) has no (kitchen tasks|work duties) assigned this week to lock\.$/,'{1} har inga {t2} tilldelade den här veckan att låsa.','{1} hat diese Woche keine {t2} zum Sperren.');
+  P(/^(Locked|Unlocked) (\d+) of (.+)'s (kitchen task\(s\)|work duty day\(s\)) for the week\.( \((\d+) day\(s\) skipped — combined multi-task cells aren't lockable yet\.\))?$/,
+    function(m){ return (m[1]==='Locked'?'Låste ':'Låste upp ')+m[2]+' av '+m[3]+'s '+(m[4].indexOf('kitchen')===0?'köksuppgifter':'arbetsdagar')+' för veckan.'+(m[6]?' ('+m[6]+' dag(ar) hoppades över – kombinerade rutor med flera uppgifter går ännu inte att låsa.)':''); },
+    function(m){ return (m[1]==='Locked'?'Gesperrt: ':'Entsperrt: ')+m[2]+' von '+(m[4].indexOf('kitchen')===0?'Küchenaufgaben':'Arbeitstagen')+' von '+m[3]+' für die Woche.'+(m[6]?' ('+m[6]+' Tag(e) übersprungen – kombinierte Zellen mit mehreren Aufgaben können noch nicht gesperrt werden.)':''); });
+  P(/^Added (\d+) (person|people)\.( Skipped (\d+) already on the list: (.*))?$/,
+    function(m){ return m[1]+' '+(m[1]==='1'?'person':'personer')+' tillagda.'+(m[4]?' '+m[4]+' hoppades över som redan finns i listan: '+m[5]:''); },
+    function(m){ return m[1]+' '+(m[1]==='1'?'Person':'Personen')+' hinzugefügt.'+(m[4]?' '+m[4]+' übersprungen, bereits in der Liste: '+m[5]:''); });
+  P(/^(.+) – (.+): needs (\d+), only (\d+)( Male| Female)? available( \(students don't cook\))?\.$/,
+    function(m,T){ return T(m[1])+' – '+T(m[2])+': behöver '+m[3]+', bara '+m[4]+(m[5]?' '+T(m[5].trim()).toLowerCase():'')+' tillgängliga'+(m[6]?' (studenter lagar inte mat)':'')+'.'; },
+    function(m,T){ return T(m[1])+' – '+T(m[2])+': benötigt '+m[3]+', nur '+m[4]+(m[5]?' '+T(m[5].trim()).toLowerCase():'')+' verfügbar'+(m[6]?' (Studenten kochen nicht)':'')+'.'; });
+  P(/^(.+): Lunch Dishes \+ Work Duty happen at the same time and need (\d+) people together, only (\d+) available\.$/,'{t1}: Lunchdisk + arbetsuppgift sker samtidigt och kräver tillsammans {2} personer, bara {3} tillgängliga.','{t1}: Mittagsabwasch + Arbeitsdienst finden gleichzeitig statt und brauchen zusammen {2} Personen, nur {3} verfügbar.');
+  P(/^…and (\d+) more\.$/,'…och {1} till.','…und {1} weitere.');
+  P(/^Regenerate just (.+)\? This overwrites (.+)'s assignments only — the rest of the week stays as-is\.$/,'Skapa om bara {t1}? Detta skriver bara över {t2}s uppgifter – resten av veckan förblir oförändrad.','Nur {t1} neu erstellen? Dies überschreibt nur die Aufgaben von {t2} – der Rest der Woche bleibt unverändert.');
+  P(/^(.+) is not a Monday\. The schedule's first day is Monday, so the dates shown for each day will be off — pick the Monday that starts the week\.$/,'{1} är inte en måndag. Schemats första dag är måndag, så datumen som visas för varje dag blir fel – välj måndagen som startar veckan.','{1} ist kein Montag. Der erste Tag des Plans ist Montag, daher stimmen die angezeigten Daten nicht – bitte den Montag am Wochenanfang wählen.');
+  P(/^Saved as "(.+)"\.$/,'Sparad som "{1}".','Gespeichert als „{1}“.');
+  P(/^Load "(.+)"\? This replaces the schedule currently shown \(your saved weeks list is unaffected\)\.$/,'Läsa in "{1}"? Detta ersätter schemat som visas nu (din lista över sparade veckor påverkas inte).','„{1}“ laden? Dadurch wird der aktuell angezeigte Plan ersetzt (Ihre Liste gespeicherter Wochen bleibt unverändert).');
+  P(/^Delete the saved week "(.+)"\? This can't be undone\.$/,'Ta bort den sparade veckan "{1}"? Det går inte att ångra.','Die gespeicherte Woche „{1}“ löschen? Das kann nicht rückgängig gemacht werden.');
+  P(/^⚠️ (.+) is on both Lunch Dishes and Work Duty \((.+)\) on (.+) — these happen at the same time\.$/,'⚠️ {1} har både lunchdisk och arbetsuppgift ({l2}) på {t3} – de sker samtidigt.','⚠️ {1} hat am {t3} sowohl Mittagsabwasch als auch Arbeitsdienst ({l2}) – beides findet gleichzeitig statt.');
+  P(/^(.+) has (\d+) kitchen tasks on (.+): (.+)\.$/,'{1} har {2} köksuppgifter på {t3}: {l4}.','{1} hat am {t3} {2} Küchenaufgaben: {l4}.');
+  P(/^(.+) has (\d+) work duties on (.+): (.+)\.$/,'{1} har {2} arbetsuppgifter på {t3}: {l4}.','{1} hat am {t3} {2} Arbeitsdienste: {l4}.');
+  P(/^(.+): (.+) needs (\d+) but only (\d+) could be assigned\.$/,'{t1}: {2} behöver {3} men bara {4} kunde tilldelas.','{t1}: {2} benötigt {3}, aber nur {4} konnten zugewiesen werden.');
+  P(/^(.+) — Kitchen$/,'{t1} — Kök','{t1} — Küche');
+  P(/^(.+) — Work Duty$/,'{t1} — Arbetsuppgifter','{t1} — Arbeitsdienste');
+  P(/^(.+) on (.+): who should take it from (.+)\?$/,'{t1} {t2}: vem ska ta över från {3}?','{t1} am {t2}: wer soll es von {3} übernehmen?');
+  P(/^(.+?)( \(student\))? — ([\d.,]+) pts( · prefers not| · unavailable)?$/,
+    function(m,T){ return m[1]+(m[2]?' (student)':'')+' — '+m[3]+' p'+(m[4]?(m[4].indexOf('prefers')>0?' · helst inte':' · otillgänglig'):''); },
+    function(m,T){ return m[1]+(m[2]?' (Student)':'')+' — '+m[3]+' Pkt.'+(m[4]?(m[4].indexOf('prefers')>0?' · lieber nicht':' · nicht verfügbar'):''); });
+  P(/^(.+) → (.+) on (.+)$/,'{1} → {t2} på {t3}','{1} → {t2} am {t3}');
+  P(/^Load this week: ([\d.,]+) points; fair share is about ([\d.,]+) \(workload (\d+)%\)\.$/,'Belastning denna vecka: {1} poäng; rättvis andel är ca {2} (arbetsbelastning {3} %).','Auslastung diese Woche: {1} Punkte; fairer Anteil ca. {2} (Auslastung {3} %).');
+  P(/^They do (.+) (\d+)× this week \(the generator rotates people so nobody repeats the same task all the time\)\.$/,'De gör {t1} {2} gånger denna vecka (generatorn roterar personer så att ingen gör samma uppgift hela tiden).','Diese Person macht {t1} diese Woche {2}× (der Generator rotiert die Personen, damit niemand ständig dieselbe Aufgabe hat).');
+  P(/^They do (.+) on (\d+) of (\d+) days \(the generator keeps the same person on a work duty as much as possible\)\.$/,'De gör {1} {2} av {3} dagar (generatorn låter samma person ha en arbetsuppgift så mycket som möjligt).','Diese Person macht {1} an {2} von {3} Tagen (der Generator lässt möglichst dieselbe Person einen Arbeitsdienst übernehmen).');
+  P(/^Others available then \(points this week\): (.+)\.$/,function(m,T){ return 'Andra tillgängliga då (poäng denna vecka): '+m[1].replace(/ \(student\)/g,' (student)')+'.'; },function(m){ return 'Andere dann verfügbar (Punkte diese Woche): '+m[1].replace(/ \(student\)/g,' (Student)')+'.'; });
+  P(/^(.+) \((Male|Female), (Student|Staff)\)$/,'{1} ({t2}, {t3})','{1} ({t2}, {t3})');
+  X('Available for all slots','Tillgänglig för alla pass','Für alle Slots verfügbar'); X('Some slots','Vissa pass','Einige Slots');
+  X('Faded, dotted icon = prefer not','Blekt, prickad ikon = helst inte','Blasses, gepunktetes Symbol = lieber nicht');
+  P(/^More actions for (.+)$/,'Fler åtgärder för {1}','Weitere Aktionen für {1}');
+  P(/^Workload: (\d+)%$/,'Arbetsbelastning: {1} %','Auslastung: {1} %');
+  P(/^(.+)'s workload percentage$/,'{1}s arbetsbelastning i procent','Auslastung von {1} in Prozent');
+  P(/^Decrease (.+)'s workload by 5%$/,'Minska {1}s arbetsbelastning med 5 %','Auslastung von {1} um 5 % verringern');
+  P(/^Increase (.+)'s workload by 5%$/,'Öka {1}s arbetsbelastning med 5 %','Auslastung von {1} um 5 % erhöhen');
+  P(/^(.+) — (Kitchen Tasks|Work Duties) This Week$/,'{1} — {t2} denna vecka','{1} — {t2} diese Woche');
+  P(/^(.+) — (Kitchen Tasks|Work Duties) this week$/,'{1} — {t2} denna vecka','{1} — {t2} diese Woche');
+  P(/^No (kitchen tasks|work duties) assigned this week\.$/,'Inga {t1} tilldelade denna vecka.','Diese Woche keine {t1} zugewiesen.');
+  P(/^Click to see all of (.+)'s (kitchen tasks|work duties) this week\. Double-click to lock\/unlock all of them at once\.$/,'Klicka för att se alla {1}s {t2} denna vecka. Dubbelklicka för att låsa/låsa upp alla på en gång.','Klicken, um alle {t2} von {1} diese Woche zu sehen. Doppelklick sperrt/entsperrt alle auf einmal.');
+  P(/^(.+): (Breakfast|Lunch|Lunch Dishes|Dinner|Dinner Dishes)$/,'{t1}: {t2}','{t1}: {t2}');
+  P(/^(Breakfast|Lunch|Lunch Dishes|Dinner|Dinner Dishes):$/,'{t1}:','{t1}:');
+  P(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun): (.+)$/,'{t1}: {2}','{t1}: {2}');
+  P(/^(.+) — (Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/,'{1} — {t2}','{1} — {t2}');
+  P(/^(.+) (Mon|Tue|Wed|Thu|Fri|Sat|Sun) availability$/,'{1} {t2} tillgänglighet','{1} {t2} Verfügbarkeit');
+  P(/^Week (\d+) · (.+)$/,'Vecka {1} · {2}','Woche {1} · {2}');
+  P(/^Week (\d+)$/,'Vecka {1}','Woche {1}');
+  P(/^Weekly Work Scheduler  —  (.+)$/,'Veckoschema för arbetsuppgifter  –  {t1}','Wochen-Arbeitsplaner  –  {t1}');
+  P(/^Total this week: ([\d.,]+) points$/,'Totalt denna vecka: {1} poäng','Gesamt diese Woche: {1} Punkte');
+  P(/^My week(  —  (.+))?$/,function(m,T){return 'Min vecka'+(m[2]?'  –  '+T(m[2]):'');},function(m,T){return 'Meine Woche'+(m[2]?'  –  '+T(m[2]):'');});
+  P(/^My week  —  (.+)   \((Student|Staff), (\d+)%\)$/,'Min vecka  –  {t1}   ({t2}, {3} %)','Meine Woche  –  {t1}   ({t2}, {3} %)');
+  P(/^My week   \((Student|Staff), (\d+)%\)$/,'Min vecka   ({t1}, {2} %)','Meine Woche   ({t1}, {2} %)');
+  P(/^Kitchen: (.+)$/,'Kök: {t1}','Küche: {t1}');
+  P(/^Work duty: (.+)$/,'Arbetsuppgift: {1}','Arbeitsdienst: {1}');
+
+  /* ---------- engine ---------- */
+  var DAYTOKEN = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)( [\s\S]*)?$/;
+  function fill(tpl, m, T){
+    if(typeof tpl === 'function') return tpl(m, T);
+    return tpl.replace(/\{(t|l)?(\d)\}/g, function(_, kind, i){
+      var v = m[+i] == null ? '' : m[+i];
+      if(kind === 't') return T(v);
+      if(kind === 'l') return v.split(', ').map(T).join(', ');
+      return v;
+    });
+  }
+  function tcore(core){
+    if(lang === 'en') return core;
+    var hit = exact.get(core);
+    if(hit && hit[lang]) return hit[lang];
+    for(var i=0;i<patterns.length;i++){
+      var p = patterns[i], m = p.re.exec(core);
+      if(m && p[lang]) return fill(p[lang], m, tcore);
+    }
+    if(core.indexOf('\n') >= 0){
+      return core.split('\n').map(function(line){
+        var b = /^(• )([\s\S]*)$/.exec(line);
+        return b ? b[1] + tcore(b[2]) : tcore(line);
+      }).join('\n');
+    }
+    var d = DAYTOKEN.exec(core);
+    if(d){ var dh = exact.get(d[1]); if(dh) return dh[lang] + (d[2] || ''); }
+    return core;
+  }
+  function tr(s){
+    if(lang === 'en' || s == null || s === '') return s;
+    var str = String(s);
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(str);
+    if(!m[2]) return str;
+    return m[1] + tcore(m[2]) + m[3];
+  }
+
+  /* ---------- DOM layer ---------- */
+  var ATTRS = ['placeholder','title','aria-label','data-label'];
+  var textState = new WeakMap();   // text node -> {orig, written}
+  var attrState = new WeakMap();   // element -> {attr: {orig, written}}
+  function skipEl(el){ return !el || (el.closest && el.closest('script,style,textarea,[data-no-i18n]')); }
+
+  function processText(n){
+    if(skipEl(n.parentElement)) return;
+    var st = textState.get(n), cur = n.nodeValue;
+    var orig = (st && st.written === cur) ? st.orig : cur;
+    var out = tr(orig);
+    if(out !== cur) n.nodeValue = out;
+    textState.set(n, { orig: orig, written: out });
+  }
+  function processAttr(el, attr){
+    if(skipEl(el)) return;
+    var cur = el.getAttribute(attr); if(cur == null) return;
+    var map = attrState.get(el); if(!map){ map = {}; attrState.set(el, map); }
+    var st = map[attr];
+    var orig = (st && st.written === cur) ? st.orig : cur;
+    var out = tr(orig);
+    if(out !== cur) el.setAttribute(attr, out);
+    map[attr] = { orig: orig, written: out };
+  }
+  function walk(root){
+    if(!root) return;
+    if(root.nodeType === 3){ processText(root); return; }
+    if(root.nodeType !== 1) return;
+    if(skipEl(root)) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while((n = tw.nextNode())) processText(n);
+    var els = root.querySelectorAll('[placeholder],[title],[aria-label],[data-label]');
+    for(var i=0;i<els.length;i++) ATTRS.forEach(function(a){ if(els[i].hasAttribute(a)) processAttr(els[i], a); });
+    ATTRS.forEach(function(a){ if(root.hasAttribute(a)) processAttr(root, a); });
+  }
+  var observer = null;
+  function observe(){
+    if(!observer) return;
+    observer.observe(document.body, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS });
+  }
+  function onMutations(records){
+    observer.disconnect();
+    try{
+      for(var i=0;i<records.length;i++){
+        var r = records[i];
+        if(r.type === 'characterData'){ if(r.target.isConnected) processText(r.target); }
+        else if(r.type === 'attributes'){ if(r.target.isConnected) processAttr(r.target, r.attributeName); }
+        else if(r.type === 'childList'){ r.addedNodes.forEach(function(nd){ if(nd.isConnected) walk(nd); }); }
+      }
+    } finally { observe(); }
+  }
+
+  /* English HTML of an element (for saving schedules, so saved data never depends on the UI language) */
+  function canonicalHTML(el){
+    if(lang === 'en') return el.innerHTML;
+    var clone = el.cloneNode(true);
+    (function rec(a, b){
+      if(a.nodeType === 3){ var st = textState.get(a); if(st && st.written === a.nodeValue) b.nodeValue = st.orig; return; }
+      if(a.nodeType === 1){
+        var map = attrState.get(a);
+        if(map) Object.keys(map).forEach(function(k){ if(a.getAttribute(k) === map[k].written) b.setAttribute(k, map[k].orig); });
+      }
+      for(var i=0;i<a.childNodes.length;i++) rec(a.childNodes[i], b.childNodes[i]);
+    })(el, clone);
+    return clone.innerHTML;
+  }
+
+  function setLanguage(l){
+    if(!LOCALES[l]) l = 'en';
+    lang = l;
+    try{ window.localStorage.setItem(LS_KEY, l); }catch(e){}
+    document.documentElement.lang = l;
+    var sel = document.getElementById('lang-select'); if(sel) sel.value = l;
+    if(observer) observer.disconnect();
+    walk(document.body);
+    document.title = tr('Weekly Work Scheduler');
+    observe();
+    try{ document.dispatchEvent(new CustomEvent('ws-language-changed', { detail: l })); }catch(e){}
+  }
+  function detect(){
+    try{ var s = window.localStorage.getItem(LS_KEY); if(s && LOCALES[s]) return s; }catch(e){}
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+    for(var i=0;i<langs.length;i++){ var c = String(langs[i]).slice(0,2).toLowerCase(); if(LOCALES[c]) return c; }
+    return 'en';
+  }
+  window.i18n = { tr: tr, setLanguage: setLanguage, lang: function(){ return lang; }, locale: function(){ return LOCALES[lang]; }, canonicalHTML: canonicalHTML, languages: ['en','sv','de'] };
+  window.tr = tr;
+
+  function init(){
+    observer = new MutationObserver(onMutations);
+    var sel = document.getElementById('lang-select');
+    if(sel) sel.addEventListener('change', function(){ setLanguage(sel.value); });
+    setLanguage(detect());
+  }
+  window.__i18nInit = init;   // called by the main script once the page is built
+})();
+
+</script>
+<script>
     /* ===== Data + Defaults ===== */
 
     // Some browsers (notably Firefox, when a page is opened as a local file:// rather than
@@ -401,6 +970,10 @@
     const addWorkTaskBtn = document.getElementById('add-work-task-btn');
     const workTaskTable = document.getElementById('work-task-table').querySelector('tbody');
 
+    const weekStartInput = document.getElementById('week-start');
+    const WEEKSTART_KEY = 'ws_week_start';
+    const BACKUP_KEYS = { last:'ws_last_backup', snooze:'ws_backup_snooze', firstSeen:'ws_first_seen' };
+
     const availabilityTable = document.getElementById('availability-table');
     const availabilityTbody = availabilityTable.querySelector('tbody');
 
@@ -458,10 +1031,15 @@
     // combined) and splits that total across everyone in proportion to their workload %. A
     // person at 50% gets a target of half what a 100% person gets — a real number the scheduler
     // then treats as a ceiling, not just a mild scoring preference.
+    // Effort per slot of a task (default 1). Workload math counts these "points", not raw slots.
+    function kitchenWeight(sub){ const t = kitchenTasks.find(x=>x.name===sub); return (t && t.weight > 0) ? t.weight : 1; }
+    function workWeight(name){ const t = workTasks.find(x=>x.name===name); return (t && t.weight > 0) ? t.weight : 1; }
+    function fmtPts(n){ return String(Math.round(n*10)/10); }
+
     function computeWeeklyTargets(){
       let totalSlots = 0;
-      kitchenTasks.forEach(task=>{ days.forEach(d=>{ if(task.days && task.days[d]) totalSlots += (task.count || 1); }); });
-      workTasks.forEach(task=>{ days.forEach(d=>{ if(task.days && task.days[d]) totalSlots += (task.count || 1); }); });
+      kitchenTasks.forEach(task=>{ days.forEach(d=>{ if(task.days && task.days[d]) totalSlots += (task.count || 1) * (task.weight > 0 ? task.weight : 1); }); });
+      workTasks.forEach(task=>{ days.forEach(d=>{ if(task.days && task.days[d]) totalSlots += (task.count || 1) * (task.weight > 0 ? task.weight : 1); }); });
 
       const totalCapacityUnits = peopleList.reduce((sum,p)=> sum + capacityFactorByName(p.name), 0) || 1;
       const targets = {};
@@ -469,6 +1047,36 @@
         targets[p.name] = totalSlots * (capacityFactorByName(p.name) / totalCapacityUnits);
       });
       return targets;
+    }
+
+    /* ===== Carry-over fairness between weeks =====
+       Looks at the last few saved weeks: anyone who did MORE than their fair share (judged by
+       their workload % in that week) gets a small head-start penalty now, and anyone who did
+       less gets a small bonus. Positive = overworked recently. Zero-sum across people. */
+    const CARRY_KEY = 'ws_carry_over';
+    const CARRY_WEEKS = 4;
+    const CARRY_STRENGTH = 0.5;   // how much of the past imbalance is "paid back"
+    const CARRY_MAX = 3;          // never shift anyone by more than this many assignments
+    let carryOverEnabled = safeStorage.getItem(CARRY_KEY) !== '0';
+    function computeCarryBias(){
+      const bias = Object.fromEntries(peopleList.map(p=>[p.name,0]));
+      if(!carryOverEnabled || !savedWeeks.length) return bias;
+      savedWeeks.slice(-CARRY_WEEKS).forEach(w=>{
+        const rows = (w.fairnessRows || []).filter(r => r && typeof r.total === 'number');
+        if(!rows.length) return;
+        const sumTotal = rows.reduce((a,r)=>a+r.total,0);
+        const sumCap = rows.reduce((a,r)=>a+Math.max(0.05,(typeof r.workloadPercent==='number'?r.workloadPercent:100)/100),0) || 1;
+        rows.forEach(r=>{
+          if(!(r.name in bias)) return;
+          const cap = Math.max(0.05,(typeof r.workloadPercent==='number'?r.workloadPercent:100)/100);
+          bias[r.name] += r.total - sumTotal * cap / sumCap;
+        });
+      });
+      const names = Object.keys(bias);
+      names.forEach(n=> bias[n] = Math.max(-CARRY_MAX, Math.min(CARRY_MAX, bias[n] * CARRY_STRENGTH)));
+      const mean = names.reduce((a,n)=>a+bias[n],0) / Math.max(1,names.length);
+      names.forEach(n=> bias[n] -= mean);
+      return bias;
     }
 
     // Shows a list of scheduling gaps (e.g. an understaffed Work Duty, or someone double-booked
@@ -542,7 +1150,7 @@
     /* ===== Fairness table rendering (shared by initial generation and post-edit recompute) ===== */
     function renderFairnessTable(fairnessRows){
       fairnessContent.innerHTML =
-        '<table style="width:100%;border-collapse:collapse;">' +
+        '<div class="table-scroll"><table style="width:100%;border-collapse:collapse;">' +
           '<thead><tr>' +
             '<th style="text-align:left;padding:4px 6px;">Person</th>' +
             '<th style="padding:4px 6px;">Workload</th>' +
@@ -556,12 +1164,12 @@
             return `<tr${flagZero ? ' class="zero-row"' : ''}>` +
               `<td style="text-align:left;padding:3px 6px;">${escapeHtml(r.name)}</td>` +
               `<td style="padding:3px 6px;color:var(--muted);">${pct}%</td>` +
-              `<td style="padding:3px 6px;">${r.kitchen}</td>` +
-              `<td style="padding:3px 6px;">${r.work}</td>` +
-              `<td style="padding:3px 6px;font-weight:600;">${r.total}${flagZero ? ' ⚠️' : ''}</td>` +
+              `<td style="padding:3px 6px;">${fmtPts(r.kitchen)}</td>` +
+              `<td style="padding:3px 6px;">${fmtPts(r.work)}</td>` +
+              `<td style="padding:3px 6px;font-weight:600;">${fmtPts(r.total)}${flagZero ? ' ⚠️' : ''}</td>` +
             `</tr>`;
           }).join('') +
-          '</tbody></table>';
+          '</tbody></table></div>';
       fairnessSummaryBox.style.display = 'block';
       fairnessContent.setAttribute('aria-hidden','false');
     }
@@ -574,12 +1182,12 @@
 
       Array.from(kitchenScheduleTable.querySelectorAll('td[data-day]')).forEach(cell=>{
         const person = peopleList.find(pp => pp.name === cell.dataset.personName);
-        if(person && cell.textContent && cell.textContent.includes('✓')) kitchenCount[person.name]++;
+        if(person && cell.textContent && cell.textContent.includes('✓')) kitchenCount[person.name] += kitchenWeight(cell.dataset.sub);
       });
       Array.from(workScheduleTable.querySelectorAll('td[data-day]')).forEach(cell=>{
         const person = peopleList.find(pp => pp.name === cell.dataset.personName);
         if(person && cell.textContent && cell.textContent.trim() !== ''){
-          const n = cell.textContent.split(',').map(s=>s.trim()).filter(Boolean).length;
+          const n = cell.textContent.split(',').map(s=>s.trim()).filter(Boolean).reduce((a,nm)=>a+workWeight(nm),0);
           workCount[person.name] += n;
         }
       });
@@ -636,46 +1244,113 @@
       days.forEach(day=>{
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = day;
+        btn.textContent = dayLabel(day);
         btn.className = day === listViewSelectedDay ? '' : 'secondary';
         btn.addEventListener('click', ()=>{ listViewSelectedDay = day; renderScheduleListView(); });
         tabsEl.appendChild(btn);
       });
+      const selBtn = tabsEl.querySelector('button:not(.secondary)');
+      if(selBtn) tabsEl.scrollLeft = Math.max(0, selBtn.getBoundingClientRect().left - tabsEl.getBoundingClientRect().left + tabsEl.scrollLeft - 12);
 
-      const kitchenItems = kitchenSubTasks.map(sub=>{
-        const cells = Array.from(kitchenScheduleTable.querySelectorAll(`td[data-day="${listViewSelectedDay}"][data-sub="${sub}"]`));
-        const assigned = cells.filter(c => c.textContent && c.textContent.includes('✓')).map(c => c.dataset.personName);
-        return { sub, assigned };
-      });
+      contentEl.innerHTML = '';
 
-      const workItems = [];
-      Array.from(workScheduleTable.querySelectorAll(`td[data-day="${listViewSelectedDay}"]`)).forEach(c=>{
-        if(c.textContent && c.textContent.trim() !== ''){
-          c.textContent.split(',').map(s=>s.trim()).filter(Boolean).forEach(taskName=>{
-            workItems.push({ task: taskName, person: c.dataset.personName });
-          });
-        }
-      });
-
-      let html = `<h3 style="margin:6px 0;">${escapeHtml(listViewSelectedDay)} — Kitchen</h3>`;
-      html += '<ul style="margin:0 0 14px 18px;padding:0;">';
-      kitchenItems.forEach(item=>{
-        html += `<li><strong>${escapeHtml(item.sub)}:</strong> ${item.assigned.length ? item.assigned.map(escapeHtml).join(', ') : '<span style="color:var(--muted)">— unassigned —</span>'}</li>`;
-      });
-      html += '</ul>';
-
-      html += `<h3 style="margin:6px 0;">${escapeHtml(listViewSelectedDay)} — Work Duty</h3>`;
-      if(workItems.length){
-        html += '<ul style="margin:0 0 6px 18px;padding:0;">';
-        workItems.forEach(item=>{
-          html += `<li><strong>${escapeHtml(item.task)}:</strong> ${escapeHtml(item.person)}</li>`;
-        });
-        html += '</ul>';
-      } else {
-        html += '<p class="small-note">No work duties scheduled this day.</p>';
+      function actionBtn(label, title, fn){
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'secondary list-action-btn'; b.textContent = label; b.title = title; b.setAttribute('aria-label', title);
+        b.style.cssText = 'padding:4px 10px;min-height:38px;';
+        b.addEventListener('click', fn);
+        return b;
+      }
+      function addRow(ul, label, personName, cell, kind){
+        const li = document.createElement('li');
+        li.className = 'list-row';
+        const who = document.createElement('div'); who.className = 'list-who';
+        const lab = document.createElement('span'); lab.className = 'list-label'; lab.textContent = label;
+        const nm = document.createElement('strong'); nm.className = 'list-name'; nm.textContent = personName;
+        who.appendChild(lab); who.appendChild(nm);
+        li.appendChild(who);
+        const acts = document.createElement('div'); acts.className = 'list-acts';
+        const locked = cell.classList.contains('locked-cell');
+        acts.appendChild(actionBtn('Change', 'Give this to someone else', ()=> openListChangeModal(cell, kind)));
+        acts.appendChild(actionBtn(locked ? '🔒' : '🔓', locked ? 'Unlock' : 'Lock in place', ()=>{ toggleCellLock(cell, kind); renderScheduleListView(); }));
+        acts.appendChild(actionBtn('?', 'Why this person?', ()=> showWhy(cell)));
+        li.appendChild(acts);
+        ul.appendChild(li);
       }
 
-      contentEl.innerHTML = html;
+      const kh = document.createElement('h3'); kh.style.margin = '6px 0'; kh.textContent = `${dayLabel(listViewSelectedDay)} — Kitchen`;
+      contentEl.appendChild(kh);
+      const kul = document.createElement('ul'); kul.style.cssText = 'margin:0 0 14px 4px;padding:0;list-style:none;';
+      kitchenSubTasks.forEach(sub=>{
+        const cells = Array.from(kitchenScheduleTable.querySelectorAll(`td[data-day="${listViewSelectedDay}"][data-sub="${sub}"]`)).filter(c => c.textContent && c.textContent.includes('✓'));
+        if(!cells.length){
+          const li = document.createElement('li'); li.style.marginBottom = '6px';
+          li.className = 'list-row'; li.innerHTML = `<div class="list-who"><span class="list-label">${escapeHtml(sub)}</span><span style="color:var(--muted)">— unassigned —</span></div>`;
+          kul.appendChild(li);
+        } else cells.forEach(c => addRow(kul, sub, c.dataset.personName, c, 'kitchen'));
+      });
+      contentEl.appendChild(kul);
+
+      const wh = document.createElement('h3'); wh.style.margin = '6px 0'; wh.textContent = `${dayLabel(listViewSelectedDay)} — Work Duty`;
+      contentEl.appendChild(wh);
+      const wul = document.createElement('ul'); wul.style.cssText = 'margin:0 0 6px 4px;padding:0;list-style:none;';
+      let anyWork = false;
+      Array.from(workScheduleTable.querySelectorAll(`td[data-day="${listViewSelectedDay}"]`)).forEach(c=>{
+        if(c.textContent && c.textContent.trim() !== ''){
+          c.textContent.split(',').map(x=>x.trim()).filter(Boolean).forEach(taskName=>{ anyWork = true; addRow(wul, taskName, c.dataset.personName, c, 'work'); });
+        }
+      });
+      if(anyWork) contentEl.appendChild(wul);
+      else { const p = document.createElement('p'); p.className = 'small-note'; p.textContent = 'No work duties scheduled this day.'; contentEl.appendChild(p); }
+    }
+
+    /* Pick another person for an assignment from List View — same rules as a table swap. */
+    function openListChangeModal(srcCell, kind){
+      closeModal();
+      lastFocusedElement = document.activeElement;
+      const day = srcCell.dataset.day;
+      const backdrop = document.createElement('div'); backdrop.className = 'modal-backdrop'; backdrop.tabIndex = -1;
+      const modal = document.createElement('div'); modal.className = 'modal';
+      modal.setAttribute('role','dialog'); modal.setAttribute('aria-modal','true');
+      const label = kind === 'kitchen' ? srcCell.dataset.sub : srcCell.textContent.trim();
+      const head = document.createElement('div'); head.style.cssText = 'font-weight:600;margin-bottom:8px;';
+      head.textContent = `${label} on ${day}: who should take it from ${srcCell.dataset.personName}?`;
+      modal.appendChild(head);
+      const pts = currentPointsByPerson();
+      const slotKey = kind === 'kitchen' ? srcCell.dataset.sub : 'Work Duty';
+      const box = document.createElement('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;';
+      peopleList.filter(p => p.name !== srcCell.dataset.personName).forEach(p=>{
+        const destCell = kind === 'kitchen'
+          ? Array.from(kitchenScheduleTable.querySelectorAll(`td[data-day="${day}"]`)).find(c => c.dataset.sub === srcCell.dataset.sub && c.dataset.personName === p.name)
+          : Array.from(workScheduleTable.querySelectorAll(`td[data-day="${day}"]`)).find(c => c.dataset.personName === p.name);
+        if(!destCell) return;
+        const av = availability[p.name] && availability[p.name][day] && availability[p.name][day][slotKey];
+        const note = av === 'prefer-not' ? ' · prefers not' : (!av ? ' · unavailable' : '');
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'secondary';
+        b.style.cssText = 'text-align:left;';
+        b.textContent = `${p.name}${isStudent(p) ? ' (student)' : ''} — ${fmtPts(pts[p.name])} pts${note}`;
+        b.addEventListener('click', async ()=>{
+          closeModal();
+          if(swapCellsImpl){
+            await swapCellsImpl({ cellEl: srcCell, kind, row: srcCell.parentElement, personName: srcCell.dataset.personName },
+                                { cellEl: destCell, kind, row: destCell.parentElement, personName: destCell.dataset.personName });
+          }
+          renderScheduleListView();
+        });
+        box.appendChild(b);
+      });
+      modal.appendChild(box);
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel';
+      cancel.style.marginTop = '10px'; cancel.addEventListener('click', ()=> closeModal());
+      modal.appendChild(cancel);
+      backdrop.appendChild(modal);
+      modalContainer.appendChild(backdrop);
+      modalContainer.setAttribute('aria-hidden','false');
+      activeModal = backdrop;
+      backdrop.addEventListener('click', ev => { if(ev.target === backdrop) closeModal(); });
+      function onKey(ev){ if(ev.key === 'Escape') closeModal(); }
+      document.addEventListener('keydown', onKey);
+      backdrop._cleanup = ()=>{ document.removeEventListener('keydown', onKey); };
     }
 
     /* ===== Lock/unlock a single schedule cell so it survives the next Generate/Regenerate ===== */
@@ -714,6 +1389,7 @@
     /* ===== Manual editing: tap-to-select-and-swap, plus drag-and-drop for mouse users =====
        You can swap two cells within the SAME row (same day, and same task for kitchen) —
        that keeps the meaning of "swap who's doing this" intact rather than creating odd states. */
+    let swapCellsImpl = null; // set by enableScheduleEditing so List View can reuse the exact same swap rules
     function enableScheduleEditing(){
       let selectedCell = null;
       let draggedCell = null;
@@ -799,6 +1475,11 @@
         cellEl.setAttribute('aria-label','Click, tap, or drag to swap this assignment with another cell in the same row. Double-click to lock or unlock it.');
 
         cellEl.addEventListener('dblclick', (ev)=>{ ev.preventDefault(); toggleCellLock(cellEl, kind); });
+        cellEl.addEventListener('contextmenu', (ev)=>{ ev.preventDefault(); showWhy(cellEl); });
+        // long-press (phones/tablets) opens the same explanation
+        let pressTimer = null;
+        cellEl.addEventListener('touchstart', ()=>{ pressTimer = setTimeout(()=>{ pressTimer = null; showWhy(cellEl); }, 650); }, {passive:true});
+        ['touchend','touchmove','touchcancel'].forEach(evn => cellEl.addEventListener(evn, ()=>{ if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; } }, {passive:true}));
 
         cellEl.addEventListener('click', ()=>{ if(cellEl.classList.contains('locked-cell')) return; onCellClick(cellEl, kind); });
         cellEl.addEventListener('keydown', (ev)=>{
@@ -826,16 +1507,133 @@
         });
       }
 
+      swapCellsImpl = completeSwap;
       Array.from(kitchenScheduleTable.querySelectorAll('td[data-day]')).forEach(cell => markSelectable(cell, 'kitchen'));
       Array.from(workScheduleTable.querySelectorAll('td[data-day]')).forEach(cell => markSelectable(cell, 'work'));
+    }
+
+    /* ===== "Why this person?" — explains an assignment from the current schedule ===== */
+    function currentPointsByPerson(){
+      const pts = Object.fromEntries(peopleList.map(p=>[p.name,0]));
+      kitchenScheduleTable.querySelectorAll('td[data-day]').forEach(c=>{
+        if(c.textContent.includes('✓') && c.dataset.personName in pts) pts[c.dataset.personName] += kitchenWeight(c.dataset.sub);
+      });
+      workScheduleTable.querySelectorAll('td[data-day]').forEach(c=>{
+        if(c.dataset.personName in pts && c.textContent.trim()) c.textContent.split(',').map(x=>x.trim()).filter(Boolean).forEach(nm=>{ pts[c.dataset.personName] += workWeight(nm); });
+      });
+      return pts;
+    }
+    function explainCell(cellEl){
+      const kind = cellEl.dataset.sub ? 'kitchen' : 'work';
+      const name = cellEl.dataset.personName, day = cellEl.dataset.day;
+      const text = cellEl.textContent.trim();
+      const person = peopleList.find(p=>p.name===name);
+      if(!person) return 'Unknown person.';
+      if(!text) return `${name} has nothing on ${day} in this ${kind === 'kitchen' ? 'kitchen slot' : 'column'}, so there's nothing to explain. Select a filled cell.`;
+      const lines = [];
+      const taskName = kind === 'kitchen' ? cellEl.dataset.sub : text.split(',')[0].trim();
+      const slotKey = kind === 'kitchen' ? taskName : 'Work Duty';
+      lines.push(`${name} → ${kind === 'kitchen' ? taskName : text} on ${day}`);
+      lines.push('');
+      const lockKey = kind === 'kitchen' ? `kitchen|${day}|${taskName}` : `work|${day}|${cellEl.dataset.lockedTask || taskName}`;
+      if(cellEl.classList.contains('locked-cell') || lockedAssignments[lockKey] === name) lines.push('🔒 You locked this assignment, so the generator keeps it.');
+      const av = availability[name] && availability[name][day] && availability[name][day][slotKey];
+      if(av === 'prefer-not') lines.push('⚠️ They marked this slot "prefer not". It was used because the alternatives were worse overall.');
+      else if(!av) lines.push('⚠️ They are marked unavailable for this slot (placed manually, or nobody else was free).');
+      else lines.push('✓ They are available for this slot.');
+
+      const pts = currentPointsByPerson();
+      const targets = computeWeeklyTargets();
+      const cap = capacityFactorByName(name);
+      lines.push(`Load this week: ${fmtPts(pts[name])} points; fair share is about ${fmtPts(targets[name] || 0)} (workload ${workloadPercentOf(person)}%).`);
+      if(isStudent(person)) lines.push('Student: students are filled in first, staff only after.');
+      else if(peopleList.some(isStudent)) lines.push('Staff: used once students\' own shares are filled.');
+
+      if(kind === 'kitchen'){
+        let n = 0;
+        kitchenScheduleTable.querySelectorAll(`td[data-sub="${taskName}"]`).forEach(c=>{ if(c.dataset.personName===name && c.textContent.includes('✓')) n++; });
+        lines.push(`They do ${taskName} ${n}× this week (the generator rotates people so nobody repeats the same task all the time).`);
+      } else {
+        let n = 0, total = 0;
+        workScheduleTable.querySelectorAll('td[data-day]').forEach(c=>{ if(c.dataset.personName===name && c.textContent.split(',').map(x=>x.trim()).includes(taskName)) n++; });
+        days.forEach(d=>{ const t = workTasks.find(x=>x.name===taskName); if(t && t.days && t.days[d]) total++; });
+        lines.push(`They do ${taskName} on ${n} of ${total} days (the generator keeps the same person on a work duty as much as possible).`);
+      }
+
+      // who else could have done it
+      const studentsAllowed = kind !== 'kitchen' || !studentRestrictedSubTasks.includes(taskName);
+      const others = peopleList.filter(p=>{
+        if(p.name === name) return false;
+        if(!studentsAllowed && isStudent(p)) return false;
+        const a = availability[p.name] && availability[p.name][day] && availability[p.name][day][slotKey];
+        return !!a;
+      }).sort((a,b)=> pts[a.name]/capacityFactorByName(a.name) - pts[b.name]/capacityFactorByName(b.name));
+      if(others.length){
+        lines.push('');
+        lines.push('Others available then (points this week): ' + others.slice(0,5).map(p=>`${p.name} ${fmtPts(pts[p.name])}${isStudent(p)?' (student)':''}`).join(', ') + (others.length>5?', …':'') + '.');
+      } else {
+        lines.push('', 'Nobody else was available for this slot.');
+      }
+      return lines.join('\n');
+    }
+    function showWhy(cellEl){
+      if(!cellEl){ customAlert('First tap/click an assigned cell in the schedule to select it, then press "Why this person?". (You can also right-click a cell, or long-press it on a phone.)', 'Why this person?'); return; }
+      customAlert(explainCell(cellEl), 'Why this person?');
+    }
+    document.getElementById('why-btn').addEventListener('click', ()=>{
+      const sel = document.querySelector('#kitchen-schedule-table td.cell-selected, #work-schedule-table td.cell-selected, td.cell-selected');
+      showWhy(sel);
+    });
+
+    /* ===== Real dates on weeks ===== */
+    function uiLocale(){ return window.i18n ? window.i18n.locale() : 'en-GB'; }
+    function weekStartDate(){
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(weekStartInput.value || '');
+      if(!m) return null;
+      const d = new Date(Date.UTC(+m[1], +m[2]-1, +m[3]));
+      return isNaN(d) ? null : d;
+    }
+    function dayDate(dayName){
+      const start = weekStartDate(); const i = days.indexOf(dayName);
+      if(!start || i < 0) return null;
+      return new Date(start.getTime() + i*86400000);
+    }
+    function fmtShortDate(d, withYear){
+      return d.toLocaleDateString(uiLocale(), { day:'numeric', month:'short', ...(withYear ? {year:'numeric'} : {}), timeZone:'UTC' });
+    }
+    // "Mon 14 Dec" when a start date is set, otherwise just "Mon"
+    function dayLabel(dayName){ const d = dayDate(dayName); return d ? `${dayName} ${fmtShortDate(d)}` : dayName; }
+    function isoWeekNumber(d){
+      const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+      t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+      return Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
+    }
+    function autoWeekLabel(){
+      const start = weekStartDate(); if(!start) return '';
+      const end = new Date(start.getTime() + 6*86400000);
+      return `Week ${isoWeekNumber(start)} · ${fmtShortDate(start)} – ${fmtShortDate(end, true)}`;
+    }
+    // Writes each day's date into the Day cells (shown via CSS, so it never pollutes the cell text).
+    function applyDayDates(){
+      [kitchenScheduleTable, workScheduleTable].forEach(table=>{
+        table.querySelectorAll('tbody td.sticky-col-1').forEach(td=>{
+          const name = (td.dataset.dayname || td.childNodes[0] && td.childNodes[0].textContent || '').trim();
+          if(!days.includes(name)) return;
+          td.dataset.dayname = name; td.classList.add('day-cell');
+          const d = dayDate(name);
+          if(d) td.dataset.daydate = fmtShortDate(d); else delete td.dataset.daydate;
+        });
+      });
     }
 
     /* ===== Persist the generated (and possibly manually edited) schedule across reloads ===== */
     function saveScheduleSnapshot(){
       const snapshot = {
         weekLabel: (lastScheduleMeta && lastScheduleMeta.weekLabel) || '',
-        kitchenHtml: kitchenScheduleTable.innerHTML,
-        workHtml: workScheduleTable.innerHTML,
+        weekStart: weekStartInput.value || '',
+        kitchenHtml: window.i18n.canonicalHTML(kitchenScheduleTable),
+        workHtml: window.i18n.canonicalHTML(workScheduleTable),
         fairnessRows: (lastScheduleMeta && lastScheduleMeta.fairnessRows) || []
       };
       safeStorage.setItem(STORAGE_KEYS.schedule, JSON.stringify(snapshot));
@@ -849,6 +1647,8 @@
         if(!snap.kitchenHtml || !snap.workHtml) return;
         kitchenScheduleTable.innerHTML = snap.kitchenHtml;
         workScheduleTable.innerHTML = snap.workHtml;
+        if(snap.weekStart){ weekStartInput.value = snap.weekStart; }
+        applyDayDates();
         scheduleWeekLabelEl.textContent = snap.weekLabel || '';
         lastScheduleMeta = { weekLabel: snap.weekLabel || '', fairnessRows: snap.fairnessRows || [] };
         renderFairnessTable(snap.fairnessRows || []);
@@ -890,113 +1690,140 @@
     }
 
     /* ===== Renderers ===== */
+    function closePersonMenus(except){
+      document.querySelectorAll('.person-menu-wrap .menu').forEach(m=>{
+        if(m===except) return;
+        m.hidden = true;
+        const t = m.parentElement.querySelector('.kebab-btn');
+        if(t) t.setAttribute('aria-expanded','false');
+      });
+    }
+    if(!window.__personMenuBound){
+      window.__personMenuBound = true;
+      document.addEventListener('click', e=>{ if(!e.target.closest('.person-menu-wrap')) closePersonMenus(); });
+      document.addEventListener('keydown', e=>{ if(e.key==='Escape') closePersonMenus(); });
+    }
+
     function renderPeople(){
       peopleContainer.innerHTML = '';
       peopleList.forEach((p, idx)=>{
         const div = document.createElement('div');
         div.className = 'person-list-item';
 
-        const left = document.createElement('div');
-        left.textContent = `${p.name} (${p.gender}, ${p.role || 'Staff'})`;
+        // Header: avatar, name + "Role · Gender", overflow menu
+        const head = document.createElement('div');
+        head.className = 'person-head';
+        const role = p.role || 'Staff';
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar' + (role==='Student' ? ' student' : '');
+        avatar.setAttribute('aria-hidden','true');
+        avatar.textContent = (p.name||'?').trim().slice(0,2).toUpperCase();
+        const info = document.createElement('div');
+        info.className = 'person-info';
+        const nameEl = document.createElement('div');
+        nameEl.className = 'person-name'; nameEl.textContent = p.name;
+        const sub = document.createElement('div');
+        sub.className = 'person-sub';
+        const roleSpan = document.createElement('span'); roleSpan.textContent = role;
+        const dot = document.createTextNode(' · ');
+        const genderSpan = document.createElement('span'); genderSpan.textContent = p.gender;
+        sub.appendChild(roleSpan); sub.appendChild(dot); sub.appendChild(genderSpan);
+        info.appendChild(nameEl); info.appendChild(sub);
 
-        const btnGroup = document.createElement('div');
-        btnGroup.className = 'person-btn-group';
-        btnGroup.style.display = 'flex'; btnGroup.style.gap = '4px'; btnGroup.style.flexWrap = 'wrap';
+        const menuWrap = document.createElement('div');
+        menuWrap.className = 'person-menu-wrap';
+        const kebab = document.createElement('button');
+        kebab.type = 'button'; kebab.className = 'secondary kebab-btn';
+        kebab.textContent = '⋯';
+        kebab.setAttribute('aria-label', `More actions for ${p.name}`);
+        kebab.setAttribute('aria-haspopup','true');
+        kebab.setAttribute('aria-expanded','false');
+        const menu = document.createElement('div');
+        menu.className = 'menu'; menu.hidden = true; menu.setAttribute('role','menu');
 
-        const editBtn = document.createElement('button');
-        editBtn.type='button'; editBtn.className='secondary'; editBtn.textContent='Edit';
-        editBtn.addEventListener('click', ()=> startEditPerson(div, idx));
-
-        const weekOffBtn = document.createElement('button');
-        weekOffBtn.type='button'; weekOffBtn.className='secondary'; weekOffBtn.textContent='Week Off';
-        weekOffBtn.title = 'Mark unavailable for every slot, every day this week';
-        weekOffBtn.addEventListener('click', async ()=>{
+        function addItem(label, handler, cls, title){
+          const b = document.createElement('button');
+          b.type = 'button'; b.textContent = label; b.setAttribute('role','menuitem');
+          if(cls) b.className = cls;
+          if(title) b.title = title;
+          b.addEventListener('click', ()=>{ closePersonMenus(); handler(); });
+          menu.appendChild(b);
+        }
+        addItem('Edit', ()=> startEditPerson(div, idx));
+        addItem('Week Off', async ()=>{
           if(!(await customConfirm(`Mark ${p.name} unavailable for the ENTIRE week?`))) return;
           setWholeWeekAvailability(p.name, false);
-        });
-
-        const weekOnBtn = document.createElement('button');
-        weekOnBtn.type='button'; weekOnBtn.className='secondary'; weekOnBtn.textContent='Week On';
-        weekOnBtn.title = 'Mark available for every slot, every day this week';
-        weekOnBtn.addEventListener('click', async ()=>{
+        }, '', 'Mark unavailable for every slot, every day this week');
+        addItem('Week On', async ()=>{
           if(!(await customConfirm(`Mark ${p.name} available for the ENTIRE week?`))) return;
           setWholeWeekAvailability(p.name, true);
-        });
-
-        const removeBtn = document.createElement('button');
-        removeBtn.type='button'; removeBtn.className='remove-btn'; removeBtn.textContent='Remove';
-        removeBtn.addEventListener('click', async ()=>{
+        }, '', 'Mark available for every slot, every day this week');
+        addItem('Remove', async ()=>{
           if(!(await customConfirm(`Remove ${p.name}?`))) return;
           peopleList.splice(idx,1);
           saveData();
           ensureAvailabilityStructure();
           renderPeople();
           renderAvailability();
+        }, 'danger');
+
+        kebab.addEventListener('click', e=>{
+          e.stopPropagation();
+          const open = menu.hidden;
+          closePersonMenus(menu);
+          menu.hidden = !open;
+          kebab.setAttribute('aria-expanded', String(open));
+          if(open){ const first = menu.querySelector('button'); if(first) first.focus(); }
         });
+        menuWrap.appendChild(kebab); menuWrap.appendChild(menu);
+        head.appendChild(avatar); head.appendChild(info); head.appendChild(menuWrap);
+        div.appendChild(head);
 
-        btnGroup.appendChild(editBtn);
-        btnGroup.appendChild(weekOffBtn);
-        btnGroup.appendChild(weekOnBtn);
-        btnGroup.appendChild(removeBtn);
-        div.appendChild(left); div.appendChild(btnGroup);
-
+        // Workload: badge, -, slider, +
         const workloadRow = document.createElement('div');
-        workloadRow.style.flexBasis = '100%';
-        workloadRow.style.display = 'flex';
-        workloadRow.style.alignItems = 'center';
-        workloadRow.style.gap = '8px';
-        workloadRow.style.marginTop = '2px';
-
+        workloadRow.className = 'workload-row';
         const pct = workloadPercentOf(p);
-        const workloadLabel = document.createElement('span');
-        workloadLabel.style.fontSize = '12px';
-        workloadLabel.style.color = 'var(--muted)';
-        workloadLabel.style.minWidth = '108px';
-        workloadLabel.textContent = `Workload: ${pct}%`;
+        const badge = document.createElement('span');
+        badge.className = 'workload-badge';
+        badge.textContent = `${pct}%`;
+        badge.title = 'Workload';
 
         const workloadSlider = document.createElement('input');
         workloadSlider.type = 'range';
         workloadSlider.min = '0'; workloadSlider.max = '100'; workloadSlider.step = '5';
         workloadSlider.value = String(pct);
-        workloadSlider.style.flex = '1';
-        workloadSlider.style.minWidth = '80px';
         workloadSlider.setAttribute('aria-label', `${p.name}'s workload percentage`);
         workloadSlider.title = "How much of a full workload to schedule this person for. Lower it if they have more going on than everyone else — the scheduler will assign them proportionally less.";
 
         function commitWorkload(value){
           const clamped = Math.max(0, Math.min(100, value));
           workloadSlider.value = String(clamped);
-          workloadLabel.textContent = `Workload: ${clamped}%`;
+          badge.textContent = `${clamped}%`;
           p.workloadPercent = clamped;
           saveData();
         }
 
-        // Commit on every drag movement, not just on release — on some touch interactions
-        // (especially mobile), a slider's 'change' event can fail to fire if the drag doesn't
-        // end cleanly, which previously left the on-screen label showing a new value while the
-        // real, saved data (and the scheduler) silently kept the old one.
+        // Commit on every drag movement (a slider's 'change' can fail to fire on touch).
         workloadSlider.addEventListener('input', ()=>{
-          workloadLabel.textContent = `Workload: ${workloadSlider.value}%`;
+          badge.textContent = `${workloadSlider.value}%`;
           p.workloadPercent = parseInt(workloadSlider.value, 10);
           saveData();
         });
 
         const minusBtn = document.createElement('button');
-        minusBtn.type = 'button'; minusBtn.className = 'secondary'; minusBtn.textContent = '−';
+        minusBtn.type = 'button'; minusBtn.className = 'secondary step-btn'; minusBtn.textContent = '−';
         minusBtn.setAttribute('aria-label', `Decrease ${p.name}'s workload by 5%`);
-        minusBtn.style.cssText = 'flex:0 0 auto;padding:4px 12px;min-height:auto;';
         minusBtn.addEventListener('click', ()=> commitWorkload(parseInt(workloadSlider.value,10) - 5));
 
         const plusBtn = document.createElement('button');
-        plusBtn.type = 'button'; plusBtn.className = 'secondary'; plusBtn.textContent = '+';
+        plusBtn.type = 'button'; plusBtn.className = 'secondary step-btn'; plusBtn.textContent = '+';
         plusBtn.setAttribute('aria-label', `Increase ${p.name}'s workload by 5%`);
-        plusBtn.style.cssText = 'flex:0 0 auto;padding:4px 12px;min-height:auto;';
         plusBtn.addEventListener('click', ()=> commitWorkload(parseInt(workloadSlider.value,10) + 5));
 
-        workloadRow.appendChild(workloadLabel);
         workloadRow.appendChild(minusBtn);
         workloadRow.appendChild(workloadSlider);
         workloadRow.appendChild(plusBtn);
+        workloadRow.appendChild(badge);
         div.appendChild(workloadRow);
         peopleContainer.appendChild(div);
       });
@@ -1079,18 +1906,25 @@
       tbody.innerHTML = '';
       taskArray.forEach((task, idx)=>{
         const tr = document.createElement('tr');
-        const nameTd = document.createElement('td'); nameTd.textContent = task.name; tr.appendChild(nameTd);
+        const nameTd = document.createElement('td'); nameTd.textContent = task.name; nameTd.dataset.label = 'Task'; tr.appendChild(nameTd);
 
-        const countTd = document.createElement('td');
+        const countTd = document.createElement('td'); countTd.dataset.label = 'People Needed';
         const countInput = document.createElement('input');
         countInput.type='number'; countInput.min=1; countInput.value = task.count || 1;
         countInput.addEventListener('change', ()=>{ task.count = Math.max(1, parseInt(countInput.value)||1); saveData(); });
         countTd.appendChild(countInput); tr.appendChild(countTd);
 
-        const daysTd = document.createElement('td');
+        const weightTd = document.createElement('td'); weightTd.dataset.label = 'Effort';
+        const weightInput = document.createElement('input');
+        weightInput.type='number'; weightInput.min=0.5; weightInput.max=5; weightInput.step=0.5; weightInput.value = task.weight || 1;
+        weightInput.title = 'Effort per slot (1 = normal)';
+        weightInput.addEventListener('change', ()=>{ task.weight = Math.min(5, Math.max(0.5, parseFloat(weightInput.value)||1)); weightInput.value = task.weight; saveData(); });
+        weightTd.appendChild(weightInput); tr.appendChild(weightTd);
+
+        const daysTd = document.createElement('td'); daysTd.dataset.label = 'Days Needed';
         days.forEach(d=>{
           const label = document.createElement('label');
-          label.style.marginRight='6px';
+          label.className = 'day-chip';
           const cb = document.createElement('input');
           cb.type='checkbox'; cb.checked = !!(task.days && task.days[d]);
           cb.addEventListener('change', ()=>{
@@ -1098,7 +1932,7 @@
             task.days[d] = cb.checked;
             saveData();
           });
-          label.appendChild(cb); label.appendChild(document.createTextNode(' '+d[0]));
+          label.appendChild(cb); label.appendChild(document.createTextNode(d));
           daysTd.appendChild(label);
         });
         tr.appendChild(daysTd);
@@ -1127,14 +1961,23 @@
           td.tabIndex = 0;
           const slots = allSlots.filter(s => !!availability[person.name][day][s]);
           td.textContent = '';
+          const lvl = slots.length === 0 ? 'none' : (slots.length === allSlots.length ? 'full' : 'part');
+          td.classList.add('lvl-' + lvl);
+          if(lvl === 'none'){ td.textContent = '—'; }
           slots.forEach(s => {
             const span = document.createElement('span');
-            span.title = s;
+            const soft = availability[person.name][day][s] === 'prefer-not';
+            span.title = s + (soft ? ' (prefer not)' : '');
             span.style.margin = '0 2px';
             span.style.fontSize = '18px';
+            if(soft){ span.style.opacity = '0.4'; span.style.textDecoration = 'underline dotted'; }
             span.textContent = slotEmoji[s] || s[0];
             td.appendChild(span);
           });
+          if(lvl === 'part'){
+            const cnt = document.createElement('span'); cnt.className = 'avail-count'; cnt.textContent = `${slots.length}/${allSlots.length}`;
+            td.appendChild(cnt);
+          }
           td.addEventListener('click', ()=> openAvailabilityModal(person.name, day, td));
           td.addEventListener('keydown', (ev)=>{ if(ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openAvailabilityModal(person.name, day, td); } });
           tr.appendChild(td);
@@ -1201,39 +2044,50 @@
       markOnBtn.type = 'button'; markOnBtn.className = 'secondary';
       markOnBtn.textContent = 'Mark Whole Day Available';
 
-      const setAllCheckboxes = (value)=>{
-        form.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = value; });
+      const markSoftBtn = document.createElement('button');
+      markSoftBtn.type = 'button'; markSoftBtn.className = 'secondary';
+      markSoftBtn.textContent = 'Whole Day: Prefer Not';
+
+      // Each slot is a 3-way choice: yes (available), soft ("prefer not" — only used if needed), no.
+      const setAllSelects = (value)=>{
+        form.querySelectorAll('select[data-slot]').forEach(sel => { sel.value = value; });
       };
-      markOffBtn.addEventListener('click', ()=> setAllCheckboxes(false));
-      markOnBtn.addEventListener('click', ()=> setAllCheckboxes(true));
+      markOffBtn.addEventListener('click', ()=> setAllSelects('no'));
+      markOnBtn.addEventListener('click', ()=> setAllSelects('yes'));
+      markSoftBtn.addEventListener('click', ()=> setAllSelects('soft'));
 
       quickRow.appendChild(markOffBtn);
       quickRow.appendChild(markOnBtn);
+      quickRow.appendChild(markSoftBtn);
       modal.appendChild(quickRow);
 
       const form = document.createElement('div');
       form.style.display='grid';
-      form.style.gridTemplateColumns='1fr 1fr';
+      form.style.gridTemplateColumns='1fr';
       form.style.gap='6px';
 
       allSlots.forEach(slot=>{
         const label = document.createElement('label');
         label.style.display='flex'; label.style.alignItems='center'; label.style.gap='8px';
-        const cb = document.createElement('input');
-        cb.type='checkbox';
+        label.style.justifyContent='space-between';
+        const cb = document.createElement('select');
         cb.dataset.slot = slot;
-        cb.checked = !!availability[personName][day][slot];
+        cb.innerHTML = '<option value="yes">Available</option><option value="soft">Prefer not</option><option value="no">Unavailable</option>';
+        const cur = availability[personName][day][slot];
+        cb.value = (cur === 'prefer-not') ? 'soft' : (cur ? 'yes' : 'no');
+        cb.style.width='auto'; cb.style.minWidth='120px';
+        const left = document.createElement('span'); left.style.display='flex'; left.style.alignItems='center'; left.style.gap='8px';
         const emojiSpan = document.createElement('span'); emojiSpan.textContent = slotEmoji[slot] || slot[0];
         const text = document.createElement('span'); text.textContent = slot; text.style.fontSize='13px';
-        label.appendChild(cb); label.appendChild(emojiSpan); label.appendChild(text);
+        left.appendChild(emojiSpan); left.appendChild(text);
+        label.appendChild(left); label.appendChild(cb);
         form.appendChild(label);
 
         cb.addEventListener('change', (e) => {
           // Work Duty and Lunch Dishes happen at the same time, so their availability is linked
           if(slot === 'Lunch Dishes' || slot === 'Work Duty'){
             const other = slot === 'Lunch Dishes' ? 'Work Duty' : 'Lunch Dishes';
-            const others = form.querySelectorAll('input[type=checkbox]');
-            others.forEach(o => { if(o.dataset.slot === other) o.checked = cb.checked; });
+            form.querySelectorAll('select[data-slot]').forEach(o => { if(o.dataset.slot === other) o.value = cb.value; });
           }
         });
       });
@@ -1245,15 +2099,13 @@
 
       const doneBtn = document.createElement('button'); doneBtn.type='button'; doneBtn.textContent='Done';
       doneBtn.addEventListener('click', ()=> {
-        const cbs = form.querySelectorAll('input[type=checkbox]');
-        cbs.forEach(cb => {
-          const s = cb.dataset.slot;
-          availability[personName][day][s] = cb.checked;
+        form.querySelectorAll('select[data-slot]').forEach(sel => {
+          availability[personName][day][sel.dataset.slot] = sel.value === 'yes' ? true : (sel.value === 'soft' ? 'prefer-not' : false);
         });
-        // Work Duty and Lunch Dishes are the same time slot: keep them in sync
-        const ld = !!availability[personName][day]['Lunch Dishes'];
-        const wd = !!availability[personName][day]['Work Duty'];
-        const both = ld || wd;
+        // Work Duty and Lunch Dishes are the same time slot: keep them in sync (best of the two)
+        const rank = v => v === true ? 2 : (v === 'prefer-not' ? 1 : 0);
+        const ldv = availability[personName][day]['Lunch Dishes'], wdv = availability[personName][day]['Work Duty'];
+        const both = rank(ldv) >= rank(wdv) ? ldv : wdv;
         availability[personName][day]['Lunch Dishes'] = both;
         availability[personName][day]['Work Duty'] = both;
 
@@ -1275,7 +2127,7 @@
 
       activeModal = backdrop;
       setTimeout(()=> {
-        const firstInput = modal.querySelector('input[type=checkbox]');
+        const firstInput = modal.querySelector('select');
         if(firstInput) firstInput.focus();
       }, 20);
 
@@ -1614,7 +2466,60 @@
     ensureAvailabilityStructure();
 
     /* ===== Generator ===== */
-    generateBtn.addEventListener('click', generateSchedule);
+    /* ===== Feasibility check =====
+       Before generating, look for slots that can't possibly be filled from availability
+       (not enough people, gender/student rules, or Lunch Dishes + Work Duty overlap). */
+    function checkFeasibility(){
+      const issues = [];
+      const avail = (p, day, slot)=> !!(availability[p.name] && availability[p.name][day] && availability[p.name][day][slot]);
+      days.forEach(day=>{
+        let lunchDishesNeed = 0;
+        kitchenSubTasks.forEach(sub=>{
+          const need = kitchenTasks.filter(t=>t.name===sub && t.days && t.days[day]).reduce((a,t)=>a+(t.count||1),0);
+          if(!need) return;
+          if(sub === 'Lunch Dishes') lunchDishesNeed = need;
+          const studentsAllowed = !studentRestrictedSubTasks.includes(sub);
+          const pool = peopleList.filter(p => (studentsAllowed || !isStudent(p)) && avail(p, day, sub));
+          if(pool.length < need){
+            const why = (!studentsAllowed && peopleList.some(isStudent)) ? ' (students don\'t cook)' : '';
+            issues.push(`${day} – ${sub}: needs ${need}, only ${pool.length} available${why}.`);
+          }
+        });
+        let workNeedTotal = 0;
+        workTasks.forEach(task=>{
+          if(!task.days || !task.days[day]) return;
+          const need = task.count || 1;
+          workNeedTotal += need;
+          const pool = peopleList.filter(p => avail(p, day, 'Work Duty') && (!task.genderRequired || task.genderRequired==='Any' || p.gender===task.genderRequired));
+          if(pool.length < need){
+            const g = (task.genderRequired && task.genderRequired!=='Any') ? ` ${task.genderRequired}` : '';
+            issues.push(`${day} – ${task.name}: needs ${need}, only ${pool.length}${g} available.`);
+          }
+        });
+        if(workNeedTotal && lunchDishesNeed){
+          const pool = peopleList.filter(p => avail(p, day, 'Work Duty')).length;
+          if(pool < workNeedTotal + lunchDishesNeed){
+            issues.push(`${day}: Lunch Dishes + Work Duty happen at the same time and need ${workNeedTotal + lunchDishesNeed} people together, only ${pool} available.`);
+          }
+        }
+      });
+      return issues;
+    }
+
+    generateBtn.addEventListener('click', async ()=>{
+      ensureAvailabilityStructure();
+      if(peopleList.length){
+        const issues = checkFeasibility();
+        if(issues.length){
+          const shown = issues.slice(0, 12).map(i => '• ' + i).join('\n') + (issues.length > 12 ? `\n…and ${issues.length - 12} more.` : '');
+          const ok = await customConfirm(`Some requirements can't be fully met with the current availability:\n\n${shown}\n\nGenerate anyway? (The generator will use whoever it can, and flag gaps afterward.)`, 'Availability check');
+          if(!ok) return;
+        }
+      }
+      generateSchedule();
+      showTab('schedule');
+    });
+    (function(){ const t=document.getElementById('carry-toggle'); t.checked = carryOverEnabled; t.addEventListener('change', ()=>{ carryOverEnabled = t.checked; safeStorage.setItem(CARRY_KEY, t.checked?'1':'0'); }); })();
     clearBtn.addEventListener('click', ()=>{ kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent=''; lastScheduleMeta = null; safeStorage.removeItem(STORAGE_KEYS.schedule); structuralWarnings = []; showScheduleWarnings([]); swapHistory = []; });
 
     function generateSchedule(){
@@ -1623,9 +2528,6 @@
       saveData();
       if(peopleList.length === 0) { customAlert('Add people first.'); return; }
       swapHistory = []; // any manual-swap undo history from before no longer applies to a fresh schedule
-
-      const nameIndex = Object.fromEntries(peopleList.map((p, i) => [p.name, i]));
-      const scheduleWarnings = [];
 
       // build kitchen schedule table
       const kHead = kitchenScheduleTable.createTHead();
@@ -1638,7 +2540,7 @@
       days.forEach(day=>{
         kitchenSubTasks.forEach((sub, idx)=>{
           const row = kBody.insertRow();
-          if(idx === 0){ const cell = row.insertCell(); cell.textContent = day; cell.rowSpan = kitchenSubTasks.length; cell.classList.add('sticky-col-1'); }
+          if(idx === 0){ const cell = row.insertCell(); cell.textContent = day; cell.dataset.dayname = day; cell.rowSpan = kitchenSubTasks.length; cell.classList.add('sticky-col-1'); }
           const slotCell = row.insertCell(); slotCell.textContent = sub; slotCell.classList.add('sticky-col-2');
           peopleList.forEach((p, pIdx)=>{
             const cell = row.insertCell();
@@ -1660,7 +2562,7 @@
       const wRows = {};
       days.forEach(day=>{
         const row = wBody.insertRow();
-        const dayCell = row.insertCell(); dayCell.textContent = day; dayCell.classList.add('sticky-col-1');
+        const dayCell = row.insertCell(); dayCell.textContent = day; dayCell.dataset.dayname = day; dayCell.classList.add('sticky-col-1');
         peopleList.forEach((p, pIdx)=>{
           const cell = row.insertCell();
           cell.dataset.day = day;
@@ -1670,276 +2572,54 @@
         wRows[day] = row;
       });
 
-      // ----- Tracking structures -----
-      const totalAssignments = Object.fromEntries(peopleList.map(p=>[p.name,0]));
-      const kitchenCountByPerson = Object.fromEntries(peopleList.map(p=>[p.name,0]));
-      const workCountByPerson = Object.fromEntries(peopleList.map(p=>[p.name,0]));
-      const dailyAssignedKitchen = Object.fromEntries(days.map(d=>[d,new Set()]));
-      const dailyAssignedWork = Object.fromEntries(days.map(d=>[d,new Set()]));
-      // how many times each person has done each specific kitchen sub-task, used to rotate variety
-      const kitchenTaskCounts = Object.fromEntries(peopleList.map(p=>[p.name, Object.fromEntries(kitchenSubTasks.map(s=>[s,0]))]));
-
-      // helper to get correct person cell in a kitchen row (handles rowspan / missing Day cell)
-      function getKitchenPersonCell(row, personIdx){
-        const expectedWithDay = 2 + peopleList.length;
-        const base = (row.cells.length === expectedWithDay) ? 2 : 1;
-        return row.cells[base + personIdx];
-      }
-
-      function personAssignedKitchenToday(name, day, sub){
-        const row = kRows[`${day}-${sub}`];
-        if(!row) return false;
-        const idx = nameIndex[name];
-        const cell = getKitchenPersonCell(row, idx);
-        return !!(cell && cell.textContent && cell.textContent.includes('✓'));
-      }
-
-      const personTargets = computeWeeklyTargets();
-
-      function sortCandidatesByFairness(candidates, kitchenSub, dailyUsedSet){
-        if(!candidates || candidates.length===0) return [];
-        const shuffled = shuffle(candidates.slice());
-        // Normalize each person's load by their workload %, so someone set to 60% is judged
-        // against their own fair share, not the raw group average.
-        const normalized = {};
-        peopleList.forEach(p => { normalized[p.name] = totalAssignments[p.name] / capacityFactorByName(p.name); });
-        const normValues = Object.values(normalized);
-        const avg = normValues.reduce((a,b)=>a+b,0) / Math.max(1, normValues.length);
-        const minLoad = Math.min(...normValues);
-        const maxLoad = Math.max(...normValues);
-
-        shuffled.sort((a,b)=>{
-          let aScore = normalized[a.name];
-          let bScore = normalized[b.name];
-
-          // Students get priority over staff for both kitchen tasks and Work Duty — staff only
-          // get pulled in once a student's own weekly target (below) is reached. This is a
-          // strong preference, but the target ceiling can still override it, so a student who's
-          // already full doesn't keep getting picked just for being a student.
-          if(!isStudent(a)) aScore += 6;
-          if(!isStudent(b)) bScore += 6;
-
-          // Hard-ish ceiling: once someone has reached their computed weekly quota (based on
-          // their workload %), avoid giving them anything more — only override this if nobody
-          // else is eligible at all (the existing last-resort fallback tiers still apply).
-          if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
-          if(totalAssignments[b.name] >= (personTargets[b.name] || 0)) bScore += 50;
-
-          // Prefer someone who hasn't already got a kitchen task today — but only as a soft
-          // preference, not an absolute rule. Without this being soft, a severely over-target
-          // person could get forced into a "fresh" slot just to avoid double-booking someone
-          // who's still well under their own target, defeating the whole point of the workload %.
-          if(dailyUsedSet){
-            if(dailyUsedSet.has(a.name)) aScore += 8;
-            if(dailyUsedSet.has(b.name)) bScore += 8;
-          }
-
-          if(kitchenSub){
-            // rotate: the more times someone already did THIS specific task, the less likely they get it again
-            aScore += (kitchenTaskCounts[a.name][kitchenSub] || 0) * 1.5;
-            bScore += (kitchenTaskCounts[b.name][kitchenSub] || 0) * 1.5;
-          }
-
-          if(normalized[a.name] === minLoad) aScore -= 1.2;
-          if(normalized[b.name] === minLoad) bScore -= 1.2;
-          if(normalized[a.name] < avg) aScore -= 0.6;
-          if(normalized[b.name] < avg) bScore -= 0.6;
-          if(normalized[a.name] === maxLoad) aScore += 0.6;
-          if(normalized[b.name] === maxLoad) bScore += 0.6;
-
-          if(aScore !== bScore) return aScore - bScore;
-          return Math.random() - 0.5;
+      // The assignment logic lives in one place (regenerateScope) so full-week generation and
+      // partial regeneration can never drift apart. Here we only build the empty tables.
+      // Best-of-N: build several complete candidates and keep the fairest one.
+      const carryBias = computeCarryBias();
+      function scoreCurrentSchedule(){
+        const pts = Object.fromEntries(peopleList.map(p=>[p.name,0]));
+        let badSlots = 0, softUsed = 0;
+        const availOf = (name, day, slot)=> availability[name] && availability[name][day] && availability[name][day][slot];
+        kitchenScheduleTable.querySelectorAll('td[data-day]').forEach(c=>{
+          if(!c.textContent.includes('✓') || !(c.dataset.personName in pts)) return;
+          pts[c.dataset.personName] += kitchenWeight(c.dataset.sub);
+          const a = availOf(c.dataset.personName, c.dataset.day, c.dataset.sub);
+          if(!a) badSlots++; else if(a === 'prefer-not') softUsed++;
         });
-
-        return shuffled;
-      }
-
-      // ----- Decide persistent (primary) assignees per work task -----
-      // Each work task keeps the same person(s) on it as much as it's needed, chosen fairly
-      // relative to everyone else's projected work-duty load (also workload-% aware).
-      const projectedLoad = Object.fromEntries(peopleList.map(p=>[p.name,0]));
-      const workPrimaryAssignees = {};
-      const allPrimaryNames = new Set();
-
-      workTasks.forEach((task, tIdx)=>{
-        const activeDayCount = days.filter(d => task.days && task.days[d]).length;
-        let eligible = peopleList.filter(p=>{
-          if(task.genderRequired && task.genderRequired !== 'Any' && p.gender !== task.genderRequired) return false;
-          return true;
-        });
-        const sorted = shuffle(eligible.slice()).sort((a,b)=>{
-          let na = projectedLoad[a.name] / capacityFactorByName(a.name);
-          let nb = projectedLoad[b.name] / capacityFactorByName(b.name);
-          // Students get priority for becoming the recurring weekly primary too.
-          if(!isStudent(a)) na += 6;
-          if(!isStudent(b)) nb += 6;
-          if(na !== nb) return na - nb;
-          // Ties are the normal case here (everyone starts at 0 projected load before any work
-          // task has been assigned yet), so without this, a low-workload person had exactly the
-          // same random chance as anyone else of becoming the "same person every day" primary —
-          // and once locked in, they'd do that duty all week regardless of their percentage.
-          // Prefer whoever has the most room left before their own weekly quota.
-          const roomA = (personTargets[a.name] || 0) - projectedLoad[a.name];
-          const roomB = (personTargets[b.name] || 0) - projectedLoad[b.name];
-          if(roomA !== roomB) return roomB - roomA;
-          return capacityFactorByName(b.name) - capacityFactorByName(a.name);
-        });
-        const chosen = sorted.slice(0, task.count);
-        workPrimaryAssignees[tIdx] = chosen.map(p=>p.name);
-        chosen.forEach(p=>{
-          allPrimaryNames.add(p.name);
-          projectedLoad[p.name] += activeDayCount;
-        });
-      });
-
-      // Which primary work-duty people are actually needed on each specific day —
-      // used to keep them off Lunch Dishes (same time slot) only on the days it matters,
-      // instead of penalizing them out of kitchen rotation all week.
-      const workPrimariesByDay = Object.fromEntries(days.map(d=>[d, new Set()]));
-      workTasks.forEach((task, tIdx)=>{
-        const names = workPrimaryAssignees[tIdx] || [];
-        days.forEach(d=>{
-          if(task.days && task.days[d]) names.forEach(n => workPrimariesByDay[d].add(n));
-        });
-      });
-
-      days.forEach(day=>{
-        // KITCHEN
-        kitchenSubTasks.forEach(sub=>{
-          const matching = kitchenTasks.filter(t => t.name === sub && t.days && t.days[day]);
-          if(matching.length === 0) return;
-          const studentsAllowed = !studentRestrictedSubTasks.includes(sub);
-          // Only Lunch Dishes actually conflicts with Work Duty (same time slot)
-          const reservedForWork = (p)=> sub === 'Lunch Dishes' && workPrimariesByDay[day].has(p.name);
-          const lockKey = `kitchen|${day}|${sub}`;
-          matching.forEach(task=>{
-            for(let s=0;s<task.count;s++){
-              let chosen = null;
-
-              // Honor a locked assignment first (person double-clicked this slot to pin it)
-              if(s === 0 && lockedAssignments[lockKey]){
-                const lockedPerson = peopleList.find(p => p.name === lockedAssignments[lockKey]);
-                const okAvail = lockedPerson && availability[lockedPerson.name] && availability[lockedPerson.name][day] && availability[lockedPerson.name][day][sub];
-                if(lockedPerson && okAvail && !dailyAssignedKitchen[day].has(lockedPerson.name)) chosen = lockedPerson;
-              }
-
-              if(!chosen){
-                let eligible = peopleList.filter(p=>{
-                  if(!studentsAllowed && isStudent(p)) return false;
-                  if(reservedForWork(p)) return false;
-                  const personAvail = availability[p.name] && availability[p.name][day];
-                  if(!personAvail) return false;
-                  if(!personAvail[sub]) return false;
-                  return true;
-                });
-
-                // last resort: ignore the work-reservation and student restrictions rather than leave the slot empty
-                if(eligible.length === 0) eligible = peopleList.filter(p => studentsAllowed || !isStudent(p));
-                if(eligible.length === 0) eligible = peopleList.slice();
-
-                const sorted = sortCandidatesByFairness(eligible, sub, dailyAssignedKitchen[day]);
-                chosen = sorted.length ? sorted[0] : null;
-              }
-              if(!chosen) continue;
-
-              totalAssignments[chosen.name] += 1;
-              kitchenCountByPerson[chosen.name] += 1;
-              dailyAssignedKitchen[day].add(chosen.name);
-              kitchenTaskCounts[chosen.name][sub] += 1;
-
-              const row = kRows[`${day}-${sub}`];
-              const idx = nameIndex[chosen.name];
-              const cell = getKitchenPersonCell(row, idx);
-              if(cell){
-                cell.textContent = (cell.textContent ? cell.textContent + ', ' : '') + '✓';
-                cell.className = 'kitchen-task';
-                if(lockedAssignments[lockKey] === chosen.name) cell.classList.add('locked-cell');
-              }
-            }
+        workScheduleTable.querySelectorAll('td[data-day]').forEach(c=>{
+          if(!c.textContent.trim() || !(c.dataset.personName in pts)) return;
+          c.textContent.split(',').map(x=>x.trim()).filter(Boolean).forEach(nm=>{
+            pts[c.dataset.personName] += workWeight(nm);
+            const a = availOf(c.dataset.personName, c.dataset.day, 'Work Duty');
+            if(!a) badSlots++; else if(a === 'prefer-not') softUsed++;
           });
         });
-
-        // WORK
-        workTasks.forEach((task, tIdx)=>{
-          if(!task.days || !task.days[day]) return;
-
-          function isAvailableToday(p){
-            const personAvail = availability[p.name] && availability[p.name][day];
-            if(!personAvail) return false;
-            if(!personAvail['Work Duty']) return false;
-            if(task.genderRequired && task.genderRequired !== 'Any' && p.gender !== task.genderRequired) return false;
-            if(dailyAssignedWork[day].has(p.name)) return false;
-            // Work Duty and Lunch Dishes happen at the same time, so they can't overlap
-            if(personAssignedKitchenToday(p.name, day, 'Lunch Dishes')) return false;
-            return true;
-          }
-
-          const workLockKey = `work|${day}|${task.name}`;
-          const chosenNames = [];
-
-          const lockedName = lockedAssignments[workLockKey];
-          if(lockedName){
-            const lockedPerson = peopleList.find(p => p.name === lockedName);
-            if(lockedPerson && isAvailableToday(lockedPerson)) chosenNames.push(lockedName);
-          }
-
-          const primaries = workPrimaryAssignees[tIdx] || [];
-          primaries.forEach(name=>{
-            if(chosenNames.length >= task.count) return;
-            if(chosenNames.includes(name)) return;
-            const person = peopleList.find(p=>p.name===name);
-            if(person && isAvailableToday(person)) chosenNames.push(name);
-          });
-
-          if(chosenNames.length < task.count){
-            const fallbackPool = peopleList.filter(p => !chosenNames.includes(p.name) && isAvailableToday(p));
-            const sortedFallback = sortCandidatesByFairness(fallbackPool);
-            for(const cand of sortedFallback){
-              if(chosenNames.length >= task.count) break;
-              chosenNames.push(cand.name);
-            }
-          }
-
-          if(chosenNames.length < task.count){
-            scheduleWarnings.push(`${day}: ${task.name} needs ${task.count} but only ${chosenNames.length} could be assigned.`);
-          }
-
-          chosenNames.forEach(name=>{
-            totalAssignments[name] += 1;
-            workCountByPerson[name] += 1;
-            dailyAssignedWork[day].add(name);
-
-            const wRow = wRows[day];
-            const personIdx = nameIndex[name];
-            const cell = wRow.cells[1 + personIdx];
-            if(cell){
-              cell.textContent = (cell.textContent ? cell.textContent + ', ' : '') + task.name;
-              cell.className = 'work-task';
-              if(lockedName === name){ cell.classList.add('locked-cell'); cell.dataset.lockedTask = task.name; }
-            }
-          });
-        });
-      });
-
-      // fairness summary — broken down by kitchen vs. work duty, not just a combined total
-      const fairnessRows = peopleList
-        .map(p => ({
-          name: p.name,
-          kitchen: kitchenCountByPerson[p.name] || 0,
-          work: workCountByPerson[p.name] || 0,
-          total: totalAssignments[p.name] || 0,
-          workloadPercent: workloadPercentOf(p)
-        }))
-        .sort((a,b)=> b.total - a.total);
-
-      renderFairnessTable(fairnessRows);
-      structuralWarnings = scheduleWarnings;
+        const loads = peopleList.map(p => (pts[p.name] + (carryBias[p.name]||0)) / capacityFactorByName(p.name));
+        const mean = loads.reduce((a,b)=>a+b,0) / Math.max(1, loads.length);
+        const variance = loads.reduce((a,b)=>a+(b-mean)*(b-mean),0) / Math.max(1, loads.length);
+        return variance + 3 * scanScheduleForConflicts().length + 12 * structuralWarnings.length + 8 * badSlots + 1.5 * softUsed;
+      }
+      const ATTEMPTS = 12;
+      let best = null;
+      for(let i=0;i<ATTEMPTS;i++){
+        regenerateScope(days.slice(), { kitchen:true, work:true });
+        const score = scoreCurrentSchedule();
+        if(!best || score < best.score) best = { score, k: window.i18n.canonicalHTML(kitchenScheduleTable), w: window.i18n.canonicalHTML(workScheduleTable), warn: structuralWarnings.slice() };
+        if(score < 0.01) break; // can't do better than perfect
+      }
+      kitchenScheduleTable.innerHTML = best.k;
+      workScheduleTable.innerHTML = best.w;
+      structuralWarnings = best.warn;
+      recomputeFairnessAfterEdit();
       refreshScheduleWarnings();
 
-      const weekLabel = weekLabelInput.value.trim();
+      applyDayDates();
+      const weekLabel = weekLabelInput.value.trim() || autoWeekLabel();
       scheduleWeekLabelEl.textContent = weekLabel;
-      lastScheduleMeta = { weekLabel, fairnessRows };
-
+      if(lastScheduleMeta) lastScheduleMeta.weekLabel = weekLabel; else lastScheduleMeta = { weekLabel, fairnessRows: [] };
+      lastScheduleMeta.autoLabel = !weekLabelInput.value.trim() && !!weekLabel;
+      recomputeFairnessAfterEdit(); // fills lastScheduleMeta.fairnessRows (matters on the very first generate)
+      saveScheduleSnapshot();
       enableScheduleEditing();
       attachHeaderNameHandlers();
       renderScheduleListView();
@@ -1962,7 +2642,7 @@
         if(doKitchen && dayList.includes(cell.dataset.day)) return;
         const person = peopleList.find(pp=>pp.name===cell.dataset.personName);
         if(person && cell.textContent && cell.textContent.includes('✓')){
-          totalAssignments[person.name]++; kitchenCountByPerson[person.name]++;
+          totalAssignments[person.name] += kitchenWeight(cell.dataset.sub); kitchenCountByPerson[person.name]++;
           kitchenTaskCounts[person.name][cell.dataset.sub]++;
         }
       });
@@ -1970,25 +2650,29 @@
         if(doWork && dayList.includes(cell.dataset.day)) return;
         const person = peopleList.find(pp=>pp.name===cell.dataset.personName);
         if(person && cell.textContent && cell.textContent.trim() !== ''){
-          const n = cell.textContent.split(',').map(s=>s.trim()).filter(Boolean).length;
+          const n = cell.textContent.split(',').map(s=>s.trim()).filter(Boolean).reduce((a,nm)=>a+workWeight(nm),0);
           totalAssignments[person.name] += n;
         }
       });
 
+      const carryBias = computeCarryBias();
       const personTargets = computeWeeklyTargets();
+      Object.keys(personTargets).forEach(n=>{ personTargets[n] = Math.max(0, personTargets[n] - (carryBias[n]||0)); });
 
-      function sortCandidatesByFairness(candidates, kitchenSub, dailyUsedSet){
+      function sortCandidatesByFairness(candidates, kitchenSub, dailyUsedSet, ctx){
         if(!candidates || candidates.length===0) return [];
         const shuffled = shuffle(candidates.slice());
+        // "Prefer not" slots: allowed, but only chosen when it clearly beats the alternatives.
+        const softPenalty = (p)=> (ctx && availability[p.name] && availability[p.name][ctx.day] && availability[p.name][ctx.day][ctx.slot] === 'prefer-not') ? 10 : 0;
         const normalized = {};
-        peopleList.forEach(p => { normalized[p.name] = totalAssignments[p.name] / capacityFactorByName(p.name); });
+        peopleList.forEach(p => { normalized[p.name] = (totalAssignments[p.name] + (carryBias[p.name]||0)) / capacityFactorByName(p.name); });
         const normValues = Object.values(normalized);
         const avg = normValues.reduce((a,b)=>a+b,0) / Math.max(1, normValues.length);
         const minLoad = Math.min(...normValues);
         const maxLoad = Math.max(...normValues);
         shuffled.sort((a,b)=>{
-          let aScore = normalized[a.name];
-          let bScore = normalized[b.name];
+          let aScore = normalized[a.name] + softPenalty(a);
+          let bScore = normalized[b.name] + softPenalty(b);
           if(!isStudent(a)) aScore += 6;
           if(!isStudent(b)) bScore += 6;
           if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
@@ -2021,8 +2705,8 @@
         const activeDayCount = days.filter(d => task.days && task.days[d]).length;
         const eligible = peopleList.filter(p => !task.genderRequired || task.genderRequired==='Any' || p.gender===task.genderRequired);
         const sorted = shuffle(eligible.slice()).sort((a,b)=>{
-          let na = projectedLoad[a.name] / capacityFactorByName(a.name);
-          let nb = projectedLoad[b.name] / capacityFactorByName(b.name);
+          let na = (projectedLoad[a.name] + (carryBias[a.name]||0)) / capacityFactorByName(a.name);
+          let nb = (projectedLoad[b.name] + (carryBias[b.name]||0)) / capacityFactorByName(b.name);
           if(!isStudent(a)) na += 6;
           if(!isStudent(b)) nb += 6;
           if(na !== nb) return na - nb;
@@ -2033,7 +2717,7 @@
         });
         const chosen = sorted.slice(0, task.count);
         workPrimaryAssignees[tIdx] = chosen.map(p=>p.name);
-        chosen.forEach(p=> projectedLoad[p.name]+=activeDayCount);
+        chosen.forEach(p=> projectedLoad[p.name]+=activeDayCount * (task.weight > 0 ? task.weight : 1));
       });
       const workPrimariesByDay = Object.fromEntries(days.map(d=>[d, new Set()]));
       workTasks.forEach((task, tIdx)=>{
@@ -2086,12 +2770,12 @@
                   });
                   if(eligible.length===0) eligible = peopleList.filter(p=> studentsAllowed || !isStudent(p));
                   if(eligible.length===0) eligible = peopleList.slice();
-                  const sorted = sortCandidatesByFairness(eligible, sub, dailyAssignedKitchen);
+                  const sorted = sortCandidatesByFairness(eligible, sub, dailyAssignedKitchen, {day, slot:sub});
                   chosen = sorted.length ? sorted[0] : null;
                 }
                 if(!chosen) continue;
 
-                totalAssignments[chosen.name]+=1; kitchenCountByPerson[chosen.name]+=1;
+                totalAssignments[chosen.name]+=kitchenWeight(sub); kitchenCountByPerson[chosen.name]+=1;
                 dailyAssignedKitchen.add(chosen.name); kitchenTaskCounts[chosen.name][sub]+=1;
 
                 const cell = getKitchenCell(day, sub, chosen.name);
@@ -2126,18 +2810,20 @@
             (workPrimaryAssignees[tIdx]||[]).forEach(name=>{
               if(chosenNames.length>=task.count || chosenNames.includes(name)) return;
               const person = peopleList.find(p=>p.name===name);
-              if(person && isAvailableToday(person)) chosenNames.push(name);
+              // a primary who marked this day "prefer not" steps back to the penalized fallback pool
+              const soft = availability[name] && availability[name][day] && availability[name][day]['Work Duty'] === 'prefer-not';
+              if(person && !soft && isAvailableToday(person)) chosenNames.push(name);
             });
             if(chosenNames.length < task.count){
               const fallbackPool = peopleList.filter(p=> !chosenNames.includes(p.name) && isAvailableToday(p));
-              const sortedFallback = sortCandidatesByFairness(fallbackPool);
+              const sortedFallback = sortCandidatesByFairness(fallbackPool, undefined, undefined, {day, slot:'Work Duty'});
               for(const cand of sortedFallback){ if(chosenNames.length>=task.count) break; chosenNames.push(cand.name); }
             }
             if(chosenNames.length < task.count){
               scopeWarnings.push(`${day}: ${task.name} needs ${task.count} but only ${chosenNames.length} could be assigned.`);
             }
             chosenNames.forEach(name=>{
-              totalAssignments[name] += 1;
+              totalAssignments[name] += workWeight(task.name);
               dailyAssignedWork.add(name);
               const cell = getWorkCell(day, name);
               if(cell){
@@ -2266,7 +2952,7 @@
       // cell down 5 rows (one per sub-task) using rowSpan, so only 1 of every 5 rows actually
       // has a Day cell in the DOM — scraping raw cells directly would shift the other 4 left
       // by one column (Slot text landing in the Day column, and so on).
-      const kitchenHead = [['Day','Slot', ...peopleNames]];
+      const kitchenHead = [[tr('Day'), tr('Slot'), ...peopleNames]];
       const kitchenBody = [];
       days.forEach(day=>{
         kitchenSubTasks.forEach((sub, subIdx)=>{
@@ -2277,21 +2963,21 @@
           const personCells = peopleNames.map(n => byName[n] || '');
           if(subIdx === 0){
             // Merge the Day cell down all 5 sub-task rows, same as the on-screen table
-            kitchenBody.push([{ content: day, rowSpan: kitchenSubTasks.length, styles: { valign: 'middle' } }, sub, ...personCells]);
+            kitchenBody.push([{ content: tr(dayLabel(day)), rowSpan: kitchenSubTasks.length, styles: { valign: 'middle' } }, tr(sub), ...personCells]);
           } else {
-            kitchenBody.push([sub, ...personCells]);
+            kitchenBody.push([tr(sub), ...personCells]);
           }
         });
       });
 
-      const workHead = [['Day', ...peopleNames]];
+      const workHead = [[tr('Day'), ...peopleNames]];
       const workBody = [];
       days.forEach(day=>{
         const rowCells = Array.from(workScheduleTable.querySelectorAll(`td[data-day="${day}"]`));
         if(!rowCells.length) return;
         const byName = {};
         rowCells.forEach(c => { byName[c.dataset.personName] = c.textContent || ''; });
-        workBody.push([day, ...peopleNames.map(n => byName[n] || '')]);
+        workBody.push([tr(dayLabel(day)), ...peopleNames.map(n => byName[n] || '')]);
       });
 
       const fairnessRows = (lastScheduleMeta && lastScheduleMeta.fairnessRows) || [];
@@ -2303,11 +2989,11 @@
       let y = margin;
 
       doc.setFontSize(18);
-      doc.text('Weekly Work Scheduler' + (weekLabel ? '  —  ' + weekLabel : ''), margin, y);
+      doc.text(tr('Weekly Work Scheduler') + (weekLabel ? '  —  ' + tr(weekLabel) : ''), margin, y);
       y += 20;
 
       doc.setFontSize(13);
-      doc.text('Kitchen Schedule', margin, y);
+      doc.text(tr('Kitchen Schedule'), margin, y);
       doc.autoTable({
         head: kitchenHead,
         body: kitchenBody,
@@ -2326,7 +3012,7 @@
       if(y > doc.internal.pageSize.getHeight() - 120){ doc.addPage(); y = margin; }
 
       doc.setFontSize(13);
-      doc.text('Work Duties Schedule', margin, y);
+      doc.text(tr('Work Duties Schedule'), margin, y);
       doc.autoTable({
         head: workHead,
         body: workBody,
@@ -2346,10 +3032,10 @@
 
       if(fairnessRows.length){
         doc.setFontSize(13);
-        doc.text('Fairness Summary (assignments per person)', margin, y);
+        doc.text(tr('Fairness Summary (assignments per person)'), margin, y);
         doc.autoTable({
-          head: [['Person','Workload %','Kitchen','Work','Total']],
-          body: fairnessRows.map(r => [r.name, `${typeof r.workloadPercent==='number'?r.workloadPercent:100}%`, String(r.kitchen), String(r.work), String(r.total)]),
+          head: [[tr('Person'),tr('Workload %'),tr('Kitchen'),tr('Work'),tr('Total')]],
+          body: fairnessRows.map(r => [r.name, `${typeof r.workloadPercent==='number'?r.workloadPercent:100}%`, fmtPts(r.kitchen), fmtPts(r.work), fmtPts(r.total)]),
           startY: y + 8,
           margin: { left: margin, right: margin },
           styles: { fontSize: 9, halign: 'center', cellPadding: 4 },
@@ -2361,6 +3047,157 @@
       doc.save('schedule.pdf');
     });
 
+    /* ===== Per-person "my week" sheets ===== */
+    // One person's week as plain data, read from the schedule's data attributes (also reusable for exports).
+    function personWeek(name){
+      return days.map(day=>{
+        const kitchen = [];
+        kitchenSubTasks.forEach(sub=>{
+          const c = Array.from(kitchenScheduleTable.querySelectorAll(`td[data-day="${day}"][data-sub="${sub}"]`)).find(x=>x.dataset.personName===name);
+          if(c && c.textContent.includes('✓')) kitchen.push(sub);
+        });
+        const wc = Array.from(workScheduleTable.querySelectorAll(`td[data-day="${day}"]`)).find(x=>x.dataset.personName===name);
+        const work = wc ? wc.textContent.split(',').map(x=>x.trim()).filter(Boolean) : [];
+        return { day, kitchen, work };
+      });
+    }
+
+    function buildPersonSheetsPdf(names){
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const weekLabel = (lastScheduleMeta && lastScheduleMeta.weekLabel) || '';
+      const pts = currentPointsByPerson();
+      names.forEach((name, i)=>{
+        if(i > 0) doc.addPage();
+        const person = peopleList.find(p=>p.name===name);
+        const margin = 48;
+        doc.setFontSize(22); doc.text(name, margin, 64);
+        doc.setFontSize(11); doc.setTextColor(110);
+        doc.text([tr('My week'), weekLabel ? tr(weekLabel) : ''].filter(Boolean).join('  —  ') + (person ? `   (${tr(person.role || 'Staff')}, ${workloadPercentOf(person)}%)` : ''), margin, 84);
+        doc.setTextColor(0);
+        const week = personWeek(name);
+        doc.autoTable({
+          head: [[tr('Day'),tr('Kitchen'),tr('Work Duty')]],
+          body: week.map(w => [tr(dayLabel(w.day)), w.kitchen.map(k=>tr(k)).join(', ') || '—', w.work.join(', ') || '—']),
+          startY: 104,
+          margin: { left: margin, right: margin },
+          styles: { fontSize: 12, cellPadding: 8, valign: 'middle' },
+          headStyles: { fillColor: [246,248,251], textColor: [30,30,30] },
+          columnStyles: { 0: { cellWidth: 95, fontStyle: 'bold' } },
+          didParseCell: (data)=>{
+            if(data.section !== 'body') return;
+            const raw = String(data.cell.raw);
+            if(data.column.index === 1 && raw !== '—') data.cell.styles.fillColor = [209,231,221];
+            if(data.column.index === 2 && raw !== '—') data.cell.styles.fillColor = [248,215,218];
+          }
+        });
+        doc.setFontSize(10); doc.setTextColor(110);
+        doc.text(tr(`Total this week: ${fmtPts(pts[name] || 0)} points`), margin, doc.lastAutoTable.finalY + 22);
+        doc.setTextColor(0);
+      });
+      return doc;
+    }
+
+    // Small chooser: "Everyone" + one button per person. onPick(namesArray, isEveryone)
+    function openPersonPicker(title, onPick){
+      closeModal();
+      lastFocusedElement = document.activeElement;
+      const backdrop = document.createElement('div'); backdrop.className = 'modal-backdrop'; backdrop.tabIndex = -1;
+      const modal = document.createElement('div'); modal.className = 'modal';
+      modal.setAttribute('role','dialog'); modal.setAttribute('aria-modal','true');
+      const head = document.createElement('div'); head.style.cssText = 'font-weight:600;margin-bottom:8px;'; head.textContent = title;
+      modal.appendChild(head);
+      const box = document.createElement('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;';
+      function addChoice(label, names, everyone){
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.style.textAlign = 'left'; b.textContent = label;
+        b.addEventListener('click', ()=>{ closeModal(); onPick(names, everyone); });
+        box.appendChild(b);
+      }
+      addChoice('Everyone', peopleList.map(p=>p.name), true);
+      peopleList.forEach(p => addChoice(p.name, [p.name], false));
+      modal.appendChild(box);
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel'; cancel.style.marginTop = '10px';
+      cancel.addEventListener('click', ()=> closeModal());
+      modal.appendChild(cancel);
+      backdrop.appendChild(modal); modalContainer.appendChild(backdrop); modalContainer.setAttribute('aria-hidden','false'); activeModal = backdrop;
+      backdrop.addEventListener('click', ev => { if(ev.target === backdrop) closeModal(); });
+      function onKey(ev){ if(ev.key === 'Escape') closeModal(); }
+      document.addEventListener('keydown', onKey);
+      backdrop._cleanup = ()=>{ document.removeEventListener('keydown', onKey); };
+    }
+    const asciiName = (n)=> n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_-]+/g,'_') || 'person';
+
+    document.getElementById('person-sheet-btn').addEventListener('click', ()=>{
+      if(!kitchenScheduleTable.rows.length){ customAlert('Generate a schedule first.'); return; }
+      if(typeof window.jspdf === 'undefined'){ customAlert('PDF export needs an internet connection to load (it uses a small external library).'); return; }
+      openPersonPicker('Person sheet — who is it for? ("Everyone" = one page each)', (names, everyone)=>{
+        buildPersonSheetsPdf(names).save(everyone ? 'my-week-everyone.pdf' : `my-week-${asciiName(names[0])}.pdf`);
+      });
+    });
+
+    /* ===== Calendar export (.ics) — all-day events, one per assignment ===== */
+    try{ const v = safeStorage.getItem(WEEKSTART_KEY); if(v) weekStartInput.value = v; }catch(e){}
+    weekStartInput.addEventListener('change', ()=>{
+      safeStorage.setItem(WEEKSTART_KEY, weekStartInput.value || '');
+      const d = weekStartDate();
+      if(d && d.getUTCDay() !== 1) customAlert(`${fmtShortDate(d, true)} is not a Monday. The schedule's first day is Monday, so the dates shown for each day will be off — pick the Monday that starts the week.`, 'Check the date');
+      applyDayDates();
+      if(lastScheduleMeta && lastScheduleMeta.autoLabel){ lastScheduleMeta.weekLabel = autoWeekLabel(); scheduleWeekLabelEl.textContent = lastScheduleMeta.weekLabel; }
+      if(lastScheduleMeta && kitchenScheduleTable.rows.length){ renderScheduleListView(); saveScheduleSnapshot(); }
+    });
+
+    function parseISODate(str){
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((str||'').trim());
+      if(!m) return null;
+      const d = new Date(Date.UTC(+m[1], +m[2]-1, +m[3]));
+      return (d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2]-1 && d.getUTCDate() === +m[3]) ? d : null;
+    }
+    const icsDate = (d)=> `${d.getUTCFullYear()}${String(d.getUTCMonth()+1).padStart(2,'0')}${String(d.getUTCDate()).padStart(2,'0')}`;
+    const icsEscape = (t)=> String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+
+    function buildIcs(names, withPrefix, startDate){
+      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weekly Work Scheduler//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+      const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+      names.forEach(name=>{
+        personWeek(name).forEach((w, i)=>{
+          const d0 = new Date(startDate.getTime() + i*86400000);
+          const d1 = new Date(startDate.getTime() + (i+1)*86400000);
+          const items = [...w.kitchen.map(k => tr('Kitchen: ' + k)), ...w.work.map(t => tr('Work duty: ' + t))];
+          items.forEach((label, j)=>{
+            lines.push('BEGIN:VEVENT',
+              `UID:${icsDate(d0)}-${asciiName(name)}-${j}-${asciiName(label)}@weekly-work-scheduler`,
+              `DTSTAMP:${stamp}`,
+              `DTSTART;VALUE=DATE:${icsDate(d0)}`,
+              `DTEND;VALUE=DATE:${icsDate(d1)}`,
+              `SUMMARY:${icsEscape((withPrefix ? name + ' – ' : '') + label)}`,
+              'TRANSP:TRANSPARENT',
+              'END:VEVENT');
+          });
+        });
+      });
+      lines.push('END:VCALENDAR');
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    document.getElementById('ics-btn').addEventListener('click', async ()=>{
+      if(!kitchenScheduleTable.rows.length){ customAlert('Generate a schedule first.'); return; }
+      let start = parseISODate(weekStartInput.value);
+      if(!start){
+        const typed = await customPrompt('Which date is the first day of this week (Monday)? Format: YYYY-MM-DD', '');
+        if(typed === null || typed === undefined || typed === '') return;
+        start = parseISODate(typed);
+        if(!start){ customAlert('That date isn\'t valid. Please use the format YYYY-MM-DD, e.g. 2026-12-14.'); return; }
+        weekStartInput.value = typed.trim();
+        safeStorage.setItem(WEEKSTART_KEY, weekStartInput.value);
+      }
+      openPersonPicker('Calendar export — whose week?', (names, everyone)=>{
+        const blob = new Blob([buildIcs(names, everyone, start)], { type: 'text/calendar' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = everyone ? 'schedule-everyone.ics' : `schedule-${asciiName(names[0])}.ics`; a.click();
+        setTimeout(()=> URL.revokeObjectURL(url), 1000);
+      });
+    });
+
     /* ===== JSON import/export ===== */
     function buildBackupPayload(){
       return { peopleList, kitchenTasks, workTasks, availability, meta: { exportedAt: new Date().toISOString() } };
@@ -2370,8 +3207,41 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
+      safeStorage.setItem(BACKUP_KEYS.last, String(Date.now()));
+      safeStorage.removeItem(BACKUP_KEYS.snooze);
+      const rb = document.getElementById('backup-reminder'); if(rb) rb.remove();
     }
     exportJsonBtn.addEventListener('click', ()=> downloadJsonBackup('scheduler-export.json'));
+
+    /* ===== Backup reminder =====
+       Data only lives in this browser, so nudge now and then: first after a week if you never backed up,
+       afterwards every two weeks. "Remind me in a week" snoozes it. */
+    const DAY_MS = 86400000;
+    function showBackupReminderIfDue(){
+      if(!storageAvailable || !peopleList.length) return;
+      const now = Date.now();
+      let firstSeen = parseInt(safeStorage.getItem(BACKUP_KEYS.firstSeen) || '', 10);
+      if(!firstSeen){ firstSeen = now; safeStorage.setItem(BACKUP_KEYS.firstSeen, String(now)); }
+      const last = parseInt(safeStorage.getItem(BACKUP_KEYS.last) || '', 10) || 0;
+      const snooze = parseInt(safeStorage.getItem(BACKUP_KEYS.snooze) || '', 10) || 0;
+      const baseline = last || firstSeen;
+      const dueAfter = last ? 14 : 7;
+      if(now - baseline < dueAfter * DAY_MS || now < snooze) return;
+      if(document.getElementById('backup-reminder')) return;
+      const days = Math.floor((now - last) / DAY_MS);
+      const box = document.createElement('div');
+      box.id = 'backup-reminder';
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'background:#fff3cd;color:#664d03;padding:10px 12px;border-radius:8px;margin-bottom:16px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+      const msg = document.createElement('span'); msg.style.flex = '1 1 240px';
+      msg.textContent = last ? `Your data is only stored in this browser, and your last backup was ${days} days ago.` : "Your data is only stored in this browser and you haven't made a backup yet.";
+      const now1 = document.createElement('button'); now1.type = 'button'; now1.textContent = 'Back up now';
+      now1.addEventListener('click', ()=> downloadJsonBackup('scheduler-backup.json'));
+      const later = document.createElement('button'); later.type = 'button'; later.className = 'secondary'; later.textContent = 'Remind me in a week';
+      later.addEventListener('click', ()=>{ safeStorage.setItem(BACKUP_KEYS.snooze, String(Date.now() + 7 * DAY_MS)); box.remove(); });
+      box.appendChild(msg); box.appendChild(now1); box.appendChild(later);
+      document.body.insertBefore(box, document.body.firstChild.nextSibling);
+    }
 
     /* ===== Saved weeks — keep more than one week's schedule around, named, side by side ===== */
     function populateSavedWeeksSelect(){
@@ -2391,8 +3261,9 @@
         id: Date.now(),
         name: name.trim(),
         weekLabel: (lastScheduleMeta && lastScheduleMeta.weekLabel) || '',
-        kitchenHtml: kitchenScheduleTable.innerHTML,
-        workHtml: workScheduleTable.innerHTML,
+        weekStart: weekStartInput.value || '',
+        kitchenHtml: window.i18n.canonicalHTML(kitchenScheduleTable),
+        workHtml: window.i18n.canonicalHTML(workScheduleTable),
         fairnessRows: (lastScheduleMeta && lastScheduleMeta.fairnessRows) || [],
         savedAt: new Date().toISOString()
       });
@@ -2411,6 +3282,9 @@
 
       kitchenScheduleTable.innerHTML = entry.kitchenHtml;
       workScheduleTable.innerHTML = entry.workHtml;
+      weekStartInput.value = entry.weekStart || '';
+      safeStorage.setItem(WEEKSTART_KEY, weekStartInput.value);
+      applyDayDates();
       scheduleWeekLabelEl.textContent = entry.weekLabel || '';
       lastScheduleMeta = { weekLabel: entry.weekLabel || '', fairnessRows: entry.fairnessRows || [] };
       renderFairnessTable(entry.fairnessRows || []);
@@ -2459,6 +3333,16 @@
       ev.target.value = '';
     });
     importJsonBtn.addEventListener('click', ()=> importFileInput.click());
+
+    /* ===== Export menu ===== */
+    (function(){
+      const btn = document.getElementById('export-menu-btn'), menu = document.getElementById('export-menu');
+      function setOpen(open){ menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      btn.addEventListener('click', (ev)=>{ ev.stopPropagation(); setOpen(menu.hidden); if(!menu.hidden){ const f = menu.querySelector('button'); if(f) f.focus(); } });
+      menu.addEventListener('click', ()=> setOpen(false));   // choosing an item closes the menu
+      document.addEventListener('click', (ev)=>{ if(!menu.hidden && !menu.contains(ev.target) && ev.target !== btn) setOpen(false); });
+      document.addEventListener('keydown', (ev)=>{ if(ev.key === 'Escape' && !menu.hidden){ setOpen(false); btn.focus(); } });
+    })();
 
     /* ===== Dark mode toggle ===== */
     darkmodeBtn.addEventListener('click', ()=> {
@@ -2517,7 +3401,56 @@
       document.body.insertBefore(notice, document.body.firstChild.nextSibling);
     }
 
+    /* ===== Scroll hints: fade the edge of any sideways-scrollable table / tab row ===== */
+    function refreshScrollFades(){
+      document.querySelectorAll('.table-scroll, .day-tabs-row').forEach(el=>{
+        const max = el.scrollWidth - el.clientWidth;
+        el.classList.toggle('fade-l', el.scrollLeft > 4);
+        el.classList.toggle('fade-r', max > 4 && el.scrollLeft < max - 4);
+      });
+    }
+    let fadeRaf = 0;
+    const scheduleFades = ()=>{ if(!fadeRaf) fadeRaf = requestAnimationFrame(()=>{ fadeRaf = 0; refreshScrollFades(); }); };
+    document.addEventListener('scroll', scheduleFades, true);
+    window.addEventListener('resize', scheduleFades);
+    new MutationObserver(scheduleFades).observe(document.body, { childList:true, subtree:true });
+    scheduleFades();
+
+    /* ===== The floating Generate button hides itself while the real one is on screen ===== */
+    (function(){
+      const fab = document.getElementById('fab-generate-btn');
+      if(!fab || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver(entries => entries.forEach(e => fab.classList.toggle('fab-hidden', e.isIntersecting)), { threshold: 0.6 }).observe(generateBtn);
+    })();
+
+    showBackupReminderIfDue();
     document.querySelectorAll('button').forEach(b => { if(!b.type) b.type='button'; });
-  </script>
+  
+    /* ===== Section tabs ===== */
+    const TAB_KEY = 'ws_tab';
+    const TABS = ['people','tasks','availability','schedule'];
+    function showTab(name){
+      if(!TABS.includes(name)) name = 'people';
+      document.body.dataset.active = name;
+      document.querySelectorAll('#tab-nav button').forEach(b=>{
+        if(b.dataset.go === name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+      });
+      safeStorage.setItem(TAB_KEY, name);
+      window.scrollTo(0, 0);
+      if(name === 'schedule' && kitchenScheduleTable.rows.length) renderScheduleListView();
+      scheduleFades();
+    }
+    document.querySelectorAll('#tab-nav button').forEach(b=> b.addEventListener('click', ()=> showTab(b.dataset.go)));
+    showTab(TABS.includes(safeStorage.getItem(TAB_KEY)) ? safeStorage.getItem(TAB_KEY) : 'people');
+
+    /* ===== Language: translate the page, then keep dates/list/labels in sync when it changes ===== */
+    document.addEventListener('ws-language-changed', ()=>{
+      applyDayDates();
+      if(lastScheduleMeta && lastScheduleMeta.autoLabel){ lastScheduleMeta.weekLabel = autoWeekLabel(); scheduleWeekLabelEl.textContent = lastScheduleMeta.weekLabel; }
+      if(kitchenScheduleTable.rows.length) renderScheduleListView();
+      populateSavedWeeksSelect();
+    });
+    window.__i18nInit();
+</script>
 </body>
 </html>
