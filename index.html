@@ -2479,7 +2479,7 @@
        (not enough people, gender/student rules, or Lunch Dishes + Work Duty overlap). */
     function checkFeasibility(){
       const issues = [];
-      const avail = (p, day, slot)=> !!(availability[p.name] && availability[p.name][day] && availability[p.name][day][slot]);
+      const avail = (p, day, slot)=> workloadPercentOf(p) > 0 && !!(availability[p.name] && availability[p.name][day] && availability[p.name][day][slot]);
       days.forEach(day=>{
         let lunchDishesNeed = 0;
         kitchenSubTasks.forEach(sub=>{
@@ -2711,7 +2711,8 @@
       const workPrimaryAssignees = {};
       workTasks.forEach((task, tIdx)=>{
         const activeDayCount = days.filter(d => task.days && task.days[d]).length;
-        const eligible = peopleList.filter(p => !task.genderRequired || task.genderRequired==='Any' || p.gender===task.genderRequired);
+        let eligible = peopleList.filter(p => workloadPercentOf(p) > 0 && (!task.genderRequired || task.genderRequired==='Any' || p.gender===task.genderRequired));
+        if(eligible.length === 0) eligible = peopleList.filter(p => !task.genderRequired || task.genderRequired==='Any' || p.gender===task.genderRequired);
         const sorted = shuffle(eligible.slice()).sort((a,b)=>{
           let na = (projectedLoad[a.name] + (carryBias[a.name]||0)) / capacityFactorByName(a.name);
           let nb = (projectedLoad[b.name] + (carryBias[b.name]||0)) / capacityFactorByName(b.name);
@@ -2772,11 +2773,14 @@
                   let eligible = peopleList.filter(p=>{
                     if(!studentsAllowed && isStudent(p)) return false;
                     if(reservedForWork(p)) return false;
+                    if(workloadPercentOf(p) === 0) return false;
                     const personAvail = availability[p.name] && availability[p.name][day];
                     if(!personAvail || !personAvail[sub]) return false;
                     return true;
                   });
-                  if(eligible.length===0) eligible = peopleList.filter(p=> studentsAllowed || !isStudent(p));
+                  // Fallbacks (only when nobody is available): people at 0% workload are skipped until the very last resort.
+                  if(eligible.length===0) eligible = peopleList.filter(p=> (studentsAllowed || !isStudent(p)) && workloadPercentOf(p) > 0);
+                  if(eligible.length===0) eligible = peopleList.filter(p=> workloadPercentOf(p) > 0);
                   if(eligible.length===0) eligible = peopleList.slice();
                   const sorted = sortCandidatesByFairness(eligible, sub, dailyAssignedKitchen, {day, slot:sub});
                   chosen = sorted.length ? sorted[0] : null;
@@ -2803,6 +2807,7 @@
             function isAvailableToday(p){
               const personAvail = availability[p.name] && availability[p.name][day];
               if(!personAvail || !personAvail['Work Duty']) return false;
+              if(workloadPercentOf(p) === 0) return false;
               if(task.genderRequired && task.genderRequired!=='Any' && p.gender!==task.genderRequired) return false;
               if(dailyAssignedWork.has(p.name)) return false;
               if(personHasLunchDishesToday(day, p.name)) return false;
