@@ -103,6 +103,8 @@
     body.dark .avail-cell.lvl-part{ background:#3d3213; }
     body.dark .avail-cell.lvl-none{ background:#3d1c1c; color:#f0a0a0; }
     .avail-cell:hover, .avail-cell:focus-visible{ outline:2px solid var(--primary, #0b6cff); outline-offset:-2px; }
+    .list-row.soft-row{ box-shadow:inset 3px 0 0 #f29100; padding-left:10px; }
+    td.soft-cell{ box-shadow:inset 0 0 0 3px #f29100; }
     .soft-slot{ background:#ffb74d; border-radius:6px; padding:0 3px; box-shadow:0 0 0 1px #e08600; }
     body.dark .soft-slot{ background:#7a4a00; box-shadow:0 0 0 1px #ffb74d; }
     .avail-cell.has-soft{ box-shadow:inset 0 0 0 2px #f29100; }
@@ -356,6 +358,7 @@
       <button id="export-json-btn" type="button" class="secondary">Export JSON</button>
       <input id="import-json" type="file" accept=".json" style="display:none" />
       <button id="import-json-btn" type="button" class="secondary">Import JSON</button>
+      <button id="share-link-btn" type="button" class="secondary" title="Makes a link that carries your people, tasks and availability, to open on another device">Copy Setup Link</button>
     </div>
     <div id="people-list" aria-live="polite" style="margin-top:8px;"></div>
     <div class="input-group" style="margin-top:10px;">
@@ -452,11 +455,13 @@
     <div class="toolbar-actions">
       <button id="generate-btn" type="button" class="primary-action">Generate Schedule</button>
       <button id="clear-btn" type="button" class="secondary">Clear Schedule</button>
+      <button id="undo-btn" type="button" class="secondary" disabled title="Undo the last change (generate, swap, lock, clear)">↶ Undo</button>
       <div class="menu-wrap">
         <button id="export-menu-btn" type="button" class="secondary" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu">Export ▾</button>
         <div id="export-menu" class="menu" role="menu" hidden>
           <button id="download-btn" type="button" role="menuitem">Download CSV</button>
           <button id="download-pdf-btn" type="button" role="menuitem">Download PDF</button>
+          <button id="week-board-btn" type="button" role="menuitem" title="One landscape page for the wall: each day with who does what">Week Board (one page)</button>
           <button id="person-sheet-btn" type="button" role="menuitem" title="A one-page 'my week' sheet for one person, or one page per person">Person Sheets (PDF)</button>
           <button id="ics-btn" type="button" role="menuitem" title="Add a person's week to Google/Apple/Outlook calendar">Calendar Export (.ics)</button>
         </div>
@@ -472,7 +477,7 @@
     </div>
 
     <details id="more-schedule-options" style="margin-bottom:12px;">
-      <summary>More schedule options (regenerate, undo, saved weeks)</summary>
+      <summary>More schedule options (regenerate, saved weeks)</summary>
       <div class="input-group" style="margin:10px 0 8px 0;">
         <label for="regen-day-select" class="sr-only">Day to regenerate</label>
         <select id="regen-day-select" aria-label="Day to regenerate">
@@ -481,7 +486,6 @@
         <button id="regen-day-btn" type="button" class="secondary">Regenerate Just This Day</button>
         <button id="regen-kitchen-only-btn" type="button" class="secondary">Regenerate Only Kitchen (Whole Week)</button>
         <button id="regen-work-only-btn" type="button" class="secondary">Regenerate Only Work Duty (Whole Week)</button>
-        <button id="undo-swap-btn" type="button" class="secondary">Undo Last Swap</button>
         <button id="why-btn" type="button" class="secondary" title="Select an assigned cell, then press this (or right-click / long-press the cell)">Why this person?</button>
       </div>
       <div class="input-group" style="margin:0 0 4px 0;">
@@ -510,6 +514,7 @@
 
     <div id="schedule-warnings" class="warning-box" style="display:none;"></div>
 
+    <p id="soft-legend" class="small-note" style="display:none;"><span class="sw soft-sw" style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid #f29100;background:transparent;"></span><span>Orange frame = assigned to someone who marked this slot 'prefer not'</span></p>
     <div id="fairness-summary" class="fairness-box" style="display:none;">
       <h3 style="margin:4px 0;">Fairness summary (assignments per person)</h3>
       <div id="fairness-content" aria-live="polite" role="status"></div>
@@ -578,7 +583,7 @@
   X('Work Duties','Arbetsuppgifter','Arbeitsdienste');
   X('Work Duty','Arbetsuppgift','Arbeitsdienst');
   X('Work duty','Arbetsuppgift','Arbeitsdienst');
-  X('Any','Valfri','Egal');
+  X('Any','Valfri','Beliebig');
   X('Add Task','Lägg till uppgift','Aufgabe hinzufügen');
   X('Enter task (e.g. Guard)','Ange uppgift (t.ex. Vakt)','Aufgabe eingeben (z. B. Wache)');
   X('Gender required','Krav på kön','Erforderliches Geschlecht');
@@ -613,7 +618,7 @@
   X("Tip: click or tap a cell, then click another cell in the same row to swap them — or drag one onto the other with a mouse. Double-click an assigned cell in the grid to lock it (🔒) so it survives the next Generate. On a person's name in the header row: click to see all of their tasks for the week, double-click to lock or unlock all of them at once.",'Tips: klicka eller tryck på en ruta och sedan på en annan ruta på samma rad för att byta plats – eller dra den ena till den andra med musen. Dubbelklicka på en tilldelad ruta för att låsa den (🔒) så att den överlever nästa generering. På en persons namn i rubrikraden: klicka för att se alla personens uppgifter under veckan, dubbelklicka för att låsa eller låsa upp alla på en gång.','Tipp: Eine Zelle anklicken oder antippen und dann eine andere Zelle in derselben Zeile anklicken, um sie zu tauschen – oder mit der Maus eine auf die andere ziehen. Doppelklick auf eine belegte Zelle sperrt sie (🔒), sodass sie die nächste Erstellung übersteht. Auf den Namen einer Person in der Kopfzeile: Klick zeigt alle ihre Aufgaben der Woche, Doppelklick sperrt bzw. entsperrt alle auf einmal.');
   X('Switch to List View','Växla till listvy','Zur Listenansicht wechseln');
   X('Switch to Table View','Växla till tabellvy','Zur Tabellenansicht wechseln');
-  X('More schedule options (regenerate, undo, saved weeks)','Fler schemaalternativ (skapa om, ångra, sparade veckor)','Weitere Optionen (neu erstellen, rückgängig, gespeicherte Wochen)');
+  X('More schedule options (regenerate, saved weeks)','Fler schemaalternativ (skapa om, sparade veckor)','Weitere Optionen (neu erstellen, gespeicherte Wochen)');
   X('Day to regenerate','Dag att skapa om','Tag zum Neuerstellen');
   X('Regenerate Just This Day','Skapa om bara den här dagen','Nur diesen Tag neu erstellen');
   X('Regenerate Only Kitchen (Whole Week)','Skapa om endast köket (hela veckan)','Nur Küche neu erstellen (ganze Woche)');
@@ -757,6 +762,15 @@
   P(/^(.+) \((Male|Female), (Student|Staff)\)$/,'{1} ({t2}, {t3})','{1} ({t2}, {t3})');
   X('Available for all slots','Tillgänglig för alla pass','Für alle Slots verfügbar'); X('Some slots','Vissa pass','Einige Slots');
   X('Orange outline = has "prefer not" slots (the slot itself has an orange background)','Orange kant = har "helst inte"-pass (själva passet har orange bakgrund)','Orange Rand = enthält "lieber nicht"-Slots (der Slot selbst hat orangen Hintergrund)');
+  X("Orange frame = assigned to someone who marked this slot 'prefer not'","Orange ram = tilldelad någon som markerat passet som 'helst inte'","Oranger Rahmen = jemandem zugewiesen, der diesen Slot als 'lieber nicht' markiert hat");
+  X('↶ Undo','↶ Ångra','↶ Rückgängig'); X('Undo the last change (generate, swap, lock, clear)','Ångra senaste ändringen (skapa, byte, lås, rensa)','Letzte Änderung rückgängig machen (erstellen, tauschen, sperren, leeren)');
+  X('Copy Setup Link','Kopiera installationslänk','Einrichtungslink kopieren'); X('Makes a link that carries your people, tasks and availability, to open on another device','Skapar en länk med dina personer, uppgifter och tillgänglighet, att öppna på en annan enhet','Erstellt einen Link mit Personen, Aufgaben und Verfügbarkeit zum Öffnen auf einem anderen Gerät');
+  X('Link copied. Open it on another device to load your setup there.','Länken är kopierad. Öppna den på en annan enhet för att läsa in din uppsättning där.','Link kopiert. Öffne ihn auf einem anderen Gerät, um deine Einrichtung dort zu laden.');
+  X('Could not copy the link automatically. Use Export JSON and Import JSON instead.','Kunde inte kopiera länken automatiskt. Använd Exportera JSON och Importera JSON i stället.','Der Link konnte nicht automatisch kopiert werden. Nutze stattdessen JSON exportieren und JSON importieren.');
+  X('This setup link could not be read.','Den här länken kunde inte läsas.','Dieser Einrichtungslink konnte nicht gelesen werden.');
+  X('This link contains a saved setup (people, tasks and availability). Load it? This replaces the data on this device.','Länken innehåller en sparad uppsättning (personer, uppgifter och tillgänglighet). Vill du läsa in den? Det ersätter data på den här enheten.','Dieser Link enthält eine gespeicherte Einrichtung (Personen, Aufgaben und Verfügbarkeit). Laden? Das ersetzt die Daten auf diesem Gerät.');
+  X('Week Board (one page)','Veckotavla (en sida)','Wochentafel (eine Seite)'); X('One landscape page for the wall: each day with who does what','En liggande sida för väggen: varje dag med vem som gör vad','Eine Querformatseite für die Wand: jeder Tag mit den Aufgaben');
+  X('How much of a full workload to schedule this person for. Lower it if they have more going on than everyone else — the scheduler will assign them proportionally less. 0% means no tasks at all.','Hur stor del av en full arbetsbörda personen ska schemaläggas för. Sänk den om personen har mer att göra än de andra – schemaläggaren ger då proportionellt mindre. 0 % betyder inga uppgifter alls.','Wie viel einer vollen Auslastung für diese Person eingeplant wird. Niedriger stellen, wenn sie mehr um die Ohren hat als die anderen – der Planer teilt ihr dann anteilig weniger zu. 0 % bedeutet gar keine Aufgaben.');
   P(/^More actions for (.+)$/,'Fler åtgärder för {1}','Weitere Aktionen für {1}');
   P(/^Workload: (\d+)%$/,'Arbetsbelastning: {1} %','Auslastung: {1} %');
   P(/^(.+)'s workload percentage$/,'{1}s arbetsbelastning i procent','Auslastung von {1} in Prozent');
@@ -998,7 +1012,6 @@
     const regenDayBtn = document.getElementById('regen-day-btn');
     const regenKitchenOnlyBtn = document.getElementById('regen-kitchen-only-btn');
     const regenWorkOnlyBtn = document.getElementById('regen-work-only-btn');
-    const undoSwapBtn = document.getElementById('undo-swap-btn');
     const scheduleWarningsBox = document.getElementById('schedule-warnings');
     const savedWeeksSelect = document.getElementById('saved-weeks-select');
     const saveWeekBtn = document.getElementById('save-week-btn');
@@ -1182,7 +1195,25 @@
 
     // Recomputes the fairness table straight from what's actually in the schedule tables
     // right now — used after a manual swap, since a swap doesn't touch the generator's counters.
+    // Frame every schedule cell whose person marked that slot "prefer not" (kitchen: the task slot, work: Work Duty).
+    function refreshSoftMarks(){
+      let any = false;
+      const check = (cell, slot)=>{
+        const a = availability[cell.dataset.personName] && availability[cell.dataset.personName][cell.dataset.day];
+        const filled = cell.textContent && cell.textContent.trim() !== '';
+        const soft = !!(filled && a && a[slot] === 'prefer-not');
+        cell.classList.toggle('soft-cell', soft);
+        if(soft){ any = true; cell.title = 'Prefer not'; } else if(cell.title === 'Prefer not'){ cell.removeAttribute('title'); }
+      };
+      kitchenScheduleTable.querySelectorAll('td[data-day]').forEach(c=>{
+        if(c.textContent.includes('✓')) check(c, c.dataset.sub); else c.classList.remove('soft-cell');
+      });
+      workScheduleTable.querySelectorAll('td[data-day]').forEach(c=> check(c, 'Work Duty'));
+      const lg = document.getElementById('soft-legend'); if(lg) lg.style.display = any ? '' : 'none';
+    }
+
     function recomputeFairnessAfterEdit(){
+      refreshSoftMarks();
       const kitchenCount = Object.fromEntries(peopleList.map(p=>[p.name,0]));
       const workCount = Object.fromEntries(peopleList.map(p=>[p.name,0]));
 
@@ -1269,7 +1300,7 @@
       }
       function addRow(ul, label, personName, cell, kind){
         const li = document.createElement('li');
-        li.className = 'list-row';
+        li.className = 'list-row' + (cell.classList.contains('soft-cell') ? ' soft-row' : '');
         const who = document.createElement('div'); who.className = 'list-who';
         const lab = document.createElement('span'); lab.className = 'list-label'; lab.textContent = label;
         const nm = document.createElement('strong'); nm.className = 'list-name'; nm.textContent = personName;
@@ -1361,6 +1392,7 @@
 
     /* ===== Lock/unlock a single schedule cell so it survives the next Generate/Regenerate ===== */
     function toggleCellLock(cellEl, kind, opts){
+      pushUndo();
       opts = opts || {};
       const day = cellEl.dataset.day;
       const personName = cellEl.dataset.personName;
@@ -1409,6 +1441,7 @@
         const locked = cell.classList.contains('locked-cell') ? ' locked-cell' : '';
         if(info.kind === 'kitchen') cell.className = (cell.textContent.includes('✓') ? 'kitchen-task editable-cell' : 'editable-cell') + locked;
         else cell.className = (cell.textContent.trim() !== '' ? 'work-task editable-cell' : 'editable-cell') + locked;
+        refreshSoftMarks();
       }
 
       function warnIfUnavailable(info, newText){
@@ -1449,6 +1482,7 @@
         });
         if(swapHistory.length > 20) swapHistory.shift();
 
+        pushUndo();
         a.cellEl.textContent = aNewText;
         b.cellEl.textContent = bNewText;
         applyCellStyle(a);
@@ -1634,23 +1668,51 @@
     }
 
     /* ===== Persist the generated (and possibly manually edited) schedule across reloads ===== */
-    function saveScheduleSnapshot(){
-      const snapshot = {
+    function buildScheduleSnapshot(){
+      return {
         weekLabel: (lastScheduleMeta && lastScheduleMeta.weekLabel) || '',
         weekStart: weekStartInput.value || '',
         kitchenHtml: window.i18n.canonicalHTML(kitchenScheduleTable),
         workHtml: window.i18n.canonicalHTML(workScheduleTable),
         fairnessRows: (lastScheduleMeta && lastScheduleMeta.fairnessRows) || []
       };
-      safeStorage.setItem(STORAGE_KEYS.schedule, JSON.stringify(snapshot));
+    }
+    function saveScheduleSnapshot(){
+      safeStorage.setItem(STORAGE_KEYS.schedule, JSON.stringify(buildScheduleSnapshot()));
+    }
+
+    /* ===== General Undo: remembers the schedule (and locks) before each change ===== */
+    const undoStack = []; let lastUndoPush = 0, undoSuspended = false;
+    function updateUndoBtn(){ const b = document.getElementById('undo-btn'); if(b) b.disabled = undoStack.length === 0; }
+    function pushUndo(){
+      if(undoSuspended || !kitchenScheduleTable.rows.length) return;   // nothing to protect yet / inside a generate
+      const now = Date.now();
+      if(now - lastUndoPush < 700) return;                    // one user action that touches many cells = one undo step
+      lastUndoPush = now;
+      const snap = buildScheduleSnapshot(); snap.locks = JSON.stringify(lockedAssignments);
+      const key = snap.kitchenHtml + '||' + snap.workHtml + '||' + snap.locks;
+      if(undoStack.length && undoStack[undoStack.length-1].key === key) return;
+      undoStack.push({ snap, key });
+      if(undoStack.length > 15) undoStack.shift();
+      updateUndoBtn();
+    }
+    function doUndo(){
+      const entry = undoStack.pop(); updateUndoBtn();
+      if(!entry){ customAlert('Nothing to undo.'); return; }
+      lastUndoPush = 0;
+      lockedAssignments = JSON.parse(entry.snap.locks || '{}'); saveLocks();
+      applyScheduleSnapshot(entry.snap);
+      saveScheduleSnapshot();
     }
 
     function restoreScheduleSnapshot(){
       const raw = safeStorage.getItem(STORAGE_KEYS.schedule);
       if(!raw) return;
-      try{
-        const snap = JSON.parse(raw);
-        if(!snap.kitchenHtml || !snap.workHtml) return;
+      try{ applyScheduleSnapshot(JSON.parse(raw)); } catch(e){ /* ignore a corrupted snapshot rather than breaking page load */ }
+    }
+    function applyScheduleSnapshot(snap){
+      {
+        if(!snap.kitchenHtml || !snap.workHtml) { kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent=''; renderScheduleListView(); return; }
         kitchenScheduleTable.innerHTML = snap.kitchenHtml;
         workScheduleTable.innerHTML = snap.workHtml;
         if(snap.weekStart){ weekStartInput.value = snap.weekStart; }
@@ -1663,7 +1725,8 @@
         renderScheduleListView();
         structuralWarnings = [];
         refreshScheduleWarnings();
-      } catch(e){ /* ignore a corrupted snapshot rather than breaking page load */ }
+        refreshSoftMarks();
+      }
     }
 
     /* ===== Ensure availability structure ===== */
@@ -1799,7 +1862,7 @@
         workloadSlider.min = '0'; workloadSlider.max = '100'; workloadSlider.step = '5';
         workloadSlider.value = String(pct);
         workloadSlider.setAttribute('aria-label', `${p.name}'s workload percentage`);
-        workloadSlider.title = "How much of a full workload to schedule this person for. Lower it if they have more going on than everyone else — the scheduler will assign them proportionally less.";
+        workloadSlider.title = "How much of a full workload to schedule this person for. Lower it if they have more going on than everyone else — the scheduler will assign them proportionally less. 0% means no tasks at all.";
 
         function commitWorkload(value){
           const clamped = Math.max(0, Math.min(100, value));
@@ -2528,9 +2591,12 @@
       showTab('schedule');
     });
     (function(){ const t=document.getElementById('carry-toggle'); t.checked = carryOverEnabled; t.addEventListener('change', ()=>{ carryOverEnabled = t.checked; safeStorage.setItem(CARRY_KEY, t.checked?'1':'0'); }); })();
+    clearBtn.addEventListener('click', pushUndo, true);
     clearBtn.addEventListener('click', ()=>{ kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent=''; lastScheduleMeta = null; safeStorage.removeItem(STORAGE_KEYS.schedule); structuralWarnings = []; showScheduleWarnings([]); swapHistory = []; });
 
     function generateSchedule(){
+      pushUndo();
+      undoSuspended = true; setTimeout(()=>{ undoSuspended = false; }, 0); // generation is synchronous: its internal steps are not separate undo steps
       kitchenScheduleTable.innerHTML=''; workScheduleTable.innerHTML=''; fairnessContent.innerHTML=''; fairnessSummaryBox.style.display='none'; scheduleWeekLabelEl.textContent='';
       ensureAvailabilityStructure();
       saveData();
@@ -2636,6 +2702,7 @@
 
     /* ===== Regenerate just one day, keeping the rest of the week untouched ===== */
     function regenerateScope(dayList, opts){
+      pushUndo();
       const doKitchen = !!opts.kitchen;
       const doWork = !!opts.work;
       if(!kitchenScheduleTable.rows.length){ customAlert('Generate a full schedule first.'); return; }
@@ -2871,15 +2938,7 @@
       regenerateScope(days.slice(), { kitchen:false, work:true });
     });
 
-    undoSwapBtn.addEventListener('click', ()=>{
-      const last = swapHistory.pop();
-      if(!last){ customAlert('Nothing to undo.'); return; }
-      last.cellA.textContent = last.aOldText; last.cellA.className = last.aOldClass;
-      last.cellB.textContent = last.bOldText; last.cellB.className = last.bOldClass;
-      recomputeFairnessAfterEdit();
-      refreshScheduleWarnings();
-      saveScheduleSnapshot();
-    });
+    document.getElementById('undo-btn').addEventListener('click', doUndo);
 
     /* ===== CSV download ===== */
     downloadBtn.addEventListener('click', ()=>{
@@ -3058,6 +3117,46 @@
       }
 
       doc.save('schedule.pdf');
+    });
+
+
+    /* ===== Week board: one landscape page — days down, tasks across, names in the boxes ===== */
+    document.getElementById('week-board-btn').addEventListener('click', ()=>{
+      if(!kitchenScheduleTable.rows.length){ customAlert('Generate a schedule first.'); return; }
+      if(typeof window.jspdf === 'undefined'){ customAlert('PDF export needs an internet connection to load (it uses a small external library).'); return; }
+      const weekLabel = (lastScheduleMeta && lastScheduleMeta.weekLabel) || '';
+      const head = [[tr('Day'), ...kitchenSubTasks.map(sub=>tr(sub)), tr('Work Duty')]];
+      const body = days.map(day=>{
+        const row = [tr(dayLabel(day))];
+        kitchenSubTasks.forEach(sub=>{
+          const names = Array.from(kitchenScheduleTable.querySelectorAll(`td[data-day="${day}"][data-sub="${sub}"]`))
+            .filter(c=>c.textContent.includes('✓')).map(c=>c.dataset.personName);
+          row.push(names.join(', '));
+        });
+        const work = Array.from(workScheduleTable.querySelectorAll(`td[data-day="${day}"]`))
+          .filter(c=>c.textContent.trim() !== '').map(c=>`${c.dataset.personName}: ${c.textContent.split(',').map(x=>tr(x.trim())).filter(Boolean).join(', ')}`);
+        row.push(work.join('\n'));
+        return row;
+      });
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const margin = 30, W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+      doc.setFontSize(22);
+      doc.text(tr('Weekly Work Scheduler') + (weekLabel ? '  —  ' + tr(weekLabel) : ''), margin, margin + 8);
+      doc.autoTable({
+        head, body,
+        startY: margin + 24,
+        margin: { left: margin, right: margin, bottom: margin },
+        tableWidth: W - 2*margin,
+        styles: { fontSize: 13, halign: 'center', valign: 'middle', cellPadding: 7, minCellHeight: (H - 2*margin - 70) / (days.length + 0.8), lineColor: [200,205,215], lineWidth: 0.6 },
+        headStyles: { fillColor: [246,248,251], textColor: [30,30,30], fontSize: 12 },
+        columnStyles: { 0: { fontStyle: 'bold', halign: 'left', cellWidth: 70 } },
+        didParseCell: (d)=>{
+          if(d.section === 'body' && d.column.index >= 1 && d.column.index <= kitchenSubTasks.length && String(d.cell.raw).trim()) d.cell.styles.fillColor = [209,231,221];
+          if(d.section === 'body' && d.column.index === kitchenSubTasks.length + 1 && String(d.cell.raw).trim()) d.cell.styles.fillColor = [248,215,218];
+        }
+      });
+      doc.save('week-board.pdf');
     });
 
     /* ===== Per-person "my week" sheets ===== */
@@ -3321,6 +3420,62 @@
       populateSavedWeeksSelect();
     });
 
+    function applyImportedData(obj){
+      peopleList = obj.peopleList || [];
+      kitchenTasks = obj.kitchenTasks || [];
+      workTasks = obj.workTasks || [];
+      availability = obj.availability || {};
+      seedDefaultKitchenTasks(); // enforce the fixed kitchen task list even on import
+      saveData();
+      ensureAvailabilityStructure();
+      renderPeople(); renderTasks(kitchenTasks,kitchenTaskTable,false); renderTasks(workTasks,workTaskTable,true); renderAvailability();
+    }
+
+    /* ===== Setup link: people, tasks and availability packed into the URL (after the #, so it never reaches a server) ===== */
+    function bytesToB64url(bytes){ let bin=''; bytes.forEach(b=> bin += String.fromCharCode(b)); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+    function b64urlToBytes(str){ str = str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length % 4) str += '='; const bin = atob(str); return Uint8Array.from(bin, c=>c.charCodeAt(0)); }
+    async function streamBytes(bytes, stream){
+      const out = new Blob([bytes]).stream().pipeThrough(stream);
+      return new Uint8Array(await new Response(out).arrayBuffer());
+    }
+    async function makeSetupLink(){
+      const raw = new TextEncoder().encode(JSON.stringify({ peopleList, kitchenTasks, workTasks, availability }));
+      let tag = 'p', bytes = raw;
+      if(typeof CompressionStream !== 'undefined'){ try{ bytes = await streamBytes(raw, new CompressionStream('gzip')); tag = 'g'; }catch(e){ bytes = raw; tag = 'p'; } }
+      return location.href.split('#')[0] + '#setup=' + tag + '.' + bytesToB64url(bytes);
+    }
+    async function readSetupLink(hash){
+      const m = /^#setup=([gp])\.(.+)$/.exec(hash);
+      if(!m) return null;
+      let bytes = b64urlToBytes(m[2]);
+      if(m[1] === 'g') bytes = await streamBytes(bytes, new DecompressionStream('gzip'));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    document.getElementById('share-link-btn').addEventListener('click', async ()=>{
+      if(!peopleList.length){ customAlert('Add people first.'); return; }
+      const url = await makeSetupLink();
+      try{
+        if(navigator.share && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){ await navigator.share({ title: 'Weekly Work Scheduler', url }); return; }
+      }catch(e){ if(e && e.name === 'AbortError') return; }
+      let copied = false;
+      try{ await navigator.clipboard.writeText(url); copied = true; }catch(e){
+        const ta = document.createElement('textarea'); ta.value = url; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+        try{ copied = document.execCommand('copy'); }catch(e2){} ta.remove();
+      }
+      customAlert(copied ? 'Link copied. Open it on another device to load your setup there.' : 'Could not copy the link automatically. Use Export JSON and Import JSON instead.');
+    });
+    (async function loadSetupFromHash(){
+      if(!location.hash.startsWith('#setup=')) return;
+      let obj = null;
+      try{ obj = await readSetupLink(location.hash); }catch(e){ obj = null; }
+      try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(e){}
+      if(!obj || !Array.isArray(obj.peopleList)){ customAlert('This setup link could not be read.'); return; }
+      if(!(await customConfirm('This link contains a saved setup (people, tasks and availability). Load it? This replaces the data on this device.'))) return;
+      applyImportedData(obj);
+      showTab('people');
+      customAlert('Import completed');
+    })();
+
     importFileInput.addEventListener('change', async (ev)=>{
       const f = ev.target.files[0];
       if(!f) return;
@@ -3328,15 +3483,7 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try{
-          const obj = JSON.parse(e.target.result);
-          peopleList = obj.peopleList || [];
-          kitchenTasks = obj.kitchenTasks || [];
-          workTasks = obj.workTasks || [];
-          availability = obj.availability || {};
-          seedDefaultKitchenTasks(); // enforce the fixed kitchen task list even on import
-          saveData();
-          ensureAvailabilityStructure();
-          renderPeople(); renderTasks(kitchenTasks,kitchenTaskTable,false); renderTasks(workTasks,workTaskTable,true); renderAvailability();
+          applyImportedData(JSON.parse(e.target.result));
           customAlert('Import completed');
         }catch(err){
           customAlert('Invalid JSON file');
