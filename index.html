@@ -378,12 +378,12 @@
   <section data-panel="tasks" id="kitchen-section">
     <details open>
     <summary><h2 style="display:inline;">Kitchen Tasks</h2></summary>
-    <p style="font-size:13px;color:var(--muted); margin:0 0 6px 0;">Kitchen tasks are fixed (Breakfast, Lunch, Lunch Dishes, Dinner, Dinner Dishes) — only counts and days can be changed. Students are not scheduled for Lunch or Dinner cooking.</p>
+    <p style="font-size:13px;color:var(--muted); margin:0 0 6px 0;">Kitchen tasks are fixed (Breakfast, Lunch, Lunch Dishes, Dinner, Dinner Dishes) — you can change how many people, the effort, who may do each one (staff, students or anyone) and the days. By default students are not scheduled for Lunch or Dinner.</p>
     <div class="table-scroll">
       <table id="kitchen-task-table" aria-label="Kitchen tasks table">
         <caption>List of kitchen tasks</caption>
         <thead>
-          <tr><th>Task</th><th>People Needed</th><th title="How demanding one slot of this task is. 1 = normal, 2 = counts double in the fairness math.">Effort</th><th>Days Needed</th></tr>
+          <tr><th>Task</th><th>People Needed</th><th title="How demanding one slot of this task is. 1 = normal, 2 = counts double in the fairness math.">Effort</th><th title="Who may do this task">Who</th><th>Days Needed</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -565,7 +565,7 @@
   X("Bulk add: paste one name per line. They'll all use the Gender/Role selected above.",'Massinläggning: klistra in ett namn per rad. Alla får det kön och den roll som valts ovan.','Mehrfach hinzufügen: ein Name pro Zeile einfügen. Alle erhalten das oben gewählte Geschlecht und die gewählte Rolle.');
   X('Add All','Lägg till alla','Alle hinzufügen');
   X('Kitchen Tasks','Köksuppgifter','Küchenaufgaben');
-  X('Kitchen tasks are fixed (Breakfast, Lunch, Lunch Dishes, Dinner, Dinner Dishes) — only counts and days can be changed. Students are not scheduled for Lunch or Dinner cooking.','Köksuppgifterna är fasta (Frukost, Lunch, Lunchdisk, Middag, Middagsdisk) – bara antal och dagar kan ändras. Studenter schemaläggs inte för lunch- eller middagsmatlagning.','Die Küchenaufgaben sind fest (Frühstück, Mittagessen, Mittagsabwasch, Abendessen, Abendabwasch) – nur Anzahl und Tage können geändert werden. Studenten werden nicht für das Kochen von Mittag- oder Abendessen eingeplant.');
+  X('Kitchen tasks are fixed (Breakfast, Lunch, Lunch Dishes, Dinner, Dinner Dishes) — you can change how many people, the effort, who may do each one (staff, students or anyone) and the days. By default students are not scheduled for Lunch or Dinner.','Köksuppgifterna är fasta (Frukost, Lunch, Lunchdisk, Middag, Middagsdisk) – du kan ändra antal personer, arbetsinsats, vem som får göra var och en (personal, studenter eller alla) samt dagar. Som standard schemaläggs studenter inte för lunch eller middag.','Die Küchenaufgaben sind fest (Frühstück, Mittagessen, Mittagsabwasch, Abendessen, Abendabwasch) – du kannst Personenzahl, Aufwand, wer sie machen darf (Personal, Studenten oder alle) und die Tage ändern. Standardmäßig werden Studenten nicht für Mittag- oder Abendessen eingeplant.');
   X('List of kitchen tasks','Lista över köksuppgifter','Liste der Küchenaufgaben');
   X('Kitchen tasks table','Tabell över köksuppgifter','Tabelle der Küchenaufgaben');
   X('Task','Uppgift','Aufgabe');
@@ -771,6 +771,8 @@
   X('This link contains a saved setup (people, tasks and availability). Load it? This replaces the data on this device.','Länken innehåller en sparad uppsättning (personer, uppgifter och tillgänglighet). Vill du läsa in den? Det ersätter data på den här enheten.','Dieser Link enthält eine gespeicherte Einrichtung (Personen, Aufgaben und Verfügbarkeit). Laden? Das ersetzt die Daten auf diesem Gerät.');
   X('Week Board (one page)','Veckotavla (en sida)','Wochentafel (eine Seite)'); X('One landscape page for the wall: each day with who does what','En liggande sida för väggen: varje dag med vem som gör vad','Eine Querformatseite für die Wand: jeder Tag mit den Aufgaben');
   X('How much of a full workload to schedule this person for. Lower it if they have more going on than everyone else — the scheduler will assign them proportionally less. 0% means no tasks at all.','Hur stor del av en full arbetsbörda personen ska schemaläggas för. Sänk den om personen har mer att göra än de andra – schemaläggaren ger då proportionellt mindre. 0 % betyder inga uppgifter alls.','Wie viel einer vollen Auslastung für diese Person eingeplant wird. Niedriger stellen, wenn sie mehr um die Ohren hat als die anderen – der Planer teilt ihr dann anteilig weniger zu. 0 % bedeutet gar keine Aufgaben.');
+  X('Who','Vem','Wer'); X('Who may do this task','Vem som får göra uppgiften','Wer diese Aufgabe machen darf'); X('Staff only','Endast personal','Nur Personal'); X('Students first','Studenter först','Studenten zuerst'); X('Anyone','Alla','Alle');
+  P(/^Who may do (.+)$/,'Vem får göra {1}','Wer darf {1} machen');
   P(/^More actions for (.+)$/,'Fler åtgärder för {1}','Weitere Aktionen für {1}');
   P(/^Workload: (\d+)%$/,'Arbetsbelastning: {1} %','Auslastung: {1} %');
   P(/^(.+)'s workload percentage$/,'{1}s arbetsbelastning i procent','Auslastung von {1} in Prozent');
@@ -966,7 +968,14 @@
     const allSlots = [...kitchenSubTasks, "Work Duty"];
     const slotEmoji = { "Breakfast":"🍳","Lunch":"🥗","Lunch Dishes":"🍽️","Dinner":"🍝","Dinner Dishes":"🧽","Work Duty":"⚙️" };
     // Sub-tasks students are not scheduled for (actual cooking, not dishes)
-    const studentRestrictedSubTasks = ["Lunch","Dinner"];
+    // Who may do each kitchen task: 'staff' = staff only, 'students' = students first (staff fill the rest), 'any' = no preference.
+    // Defaults match the original behaviour: students don't cook Lunch/Dinner, and are filled in first elsewhere.
+    const DEFAULT_ROLE_RULE = { "Lunch":"staff", "Dinner":"staff" };
+    function kitchenRoleRule(sub){
+      const t = (typeof kitchenTasks !== 'undefined' && kitchenTasks) ? kitchenTasks.find(x=>x && x.name===sub) : null;
+      return (t && t.roleRule) || DEFAULT_ROLE_RULE[sub] || 'students';
+    }
+    const studentRestrictedSubTasks = { includes: (sub)=> kitchenRoleRule(sub) === 'staff' };
 
     /* ===== DOM references ===== */
     const personInput = document.getElementById('person-name');
@@ -1586,8 +1595,11 @@
       const targets = computeWeeklyTargets();
       const cap = capacityFactorByName(name);
       lines.push(`Load this week: ${fmtPts(pts[name])} points; fair share is about ${fmtPts(targets[name] || 0)} (workload ${workloadPercentOf(person)}%).`);
-      if(isStudent(person)) lines.push('Student: students are filled in first, staff only after.');
-      else if(peopleList.some(isStudent)) lines.push('Staff: used once students\' own shares are filled.');
+      const studentFirstHere = kind !== 'kitchen' || kitchenRoleRule(taskName) === 'students';
+      if(studentFirstHere){
+        if(isStudent(person)) lines.push('Student: students are filled in first, staff only after.');
+        else if(peopleList.some(isStudent)) lines.push('Staff: used once students\' own shares are filled.');
+      }
 
       if(kind === 'kitchen'){
         let n = 0;
@@ -1753,6 +1765,7 @@
           kitchenTasks.push({ name, count: 1, days: Object.fromEntries(days.map(d=>[d,true])) });
         }
       });
+      kitchenTasks.forEach(t=>{ if(t && !t.roleRule) t.roleRule = DEFAULT_ROLE_RULE[t.name] || 'students'; });
       // drop anything that isn't one of the five fixed tasks, and keep a stable order
       kitchenTasks = kitchenSubTasks.map(name => kitchenTasks.find(t=>t.name===name));
       saveData();
@@ -1989,6 +2002,18 @@
         weightInput.title = 'Effort per slot (1 = normal)';
         weightInput.addEventListener('change', ()=>{ task.weight = Math.min(5, Math.max(0.5, parseFloat(weightInput.value)||1)); weightInput.value = task.weight; saveData(); });
         weightTd.appendChild(weightInput); tr.appendChild(weightTd);
+
+        if(!hasRemoveColumn){   // kitchen table only: who may do this task
+          const whoTd = document.createElement('td'); whoTd.dataset.label = 'Who';
+          const sel = document.createElement('select');
+          sel.setAttribute('aria-label', `Who may do ${task.name}`);
+          [['staff','Staff only'],['students','Students first'],['any','Anyone']].forEach(([v,l])=>{
+            const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o);
+          });
+          sel.value = kitchenRoleRule(task.name);
+          sel.addEventListener('change', ()=>{ task.roleRule = sel.value; saveData(); });
+          whoTd.appendChild(sel); tr.appendChild(whoTd);
+        }
 
         const daysTd = document.createElement('td'); daysTd.dataset.label = 'Days Needed';
         days.forEach(d=>{
@@ -2748,8 +2773,10 @@
         shuffled.sort((a,b)=>{
           let aScore = normalized[a.name] + softPenalty(a);
           let bScore = normalized[b.name] + softPenalty(b);
-          if(!isStudent(a)) aScore += 6;
-          if(!isStudent(b)) bScore += 6;
+          if(!kitchenSub || kitchenRoleRule(kitchenSub) === 'students'){
+            if(!isStudent(a)) aScore += 6;
+            if(!isStudent(b)) bScore += 6;
+          }
           if(totalAssignments[a.name] >= (personTargets[a.name] || 0)) aScore += 50;
           if(totalAssignments[b.name] >= (personTargets[b.name] || 0)) bScore += 50;
           if(dailyUsedSet){
